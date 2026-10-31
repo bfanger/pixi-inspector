@@ -56,7 +56,8 @@ export default function pixiDevtoolsGizmos(
 
   // Toolbar events
   window.addEventListener("keydown", (e) => {
-    if (e.key === "t") {
+    const tag = document.activeElement?.tagName;
+    if (e.key === "t" && tag !== "INPUT" && tag !== "TEXTAREA") {
       gizmoToolbar.hidden = !gizmoToolbar.hidden; // Toggle toolbar when pressing "t"
     }
   });
