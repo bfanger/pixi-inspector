@@ -45,8 +45,10 @@
     <label
       class="label"
       for="text"
-      title="Use shift-enter to create a multiline string">Text</label
+      title="Use shift-enter to create a multiline string"
     >
+      Text
+    </label>
     <TextInput
       id="text"
       value={value.text}

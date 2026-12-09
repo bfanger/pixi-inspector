@@ -32,8 +32,8 @@
             onclick={() => copyToClipboard("globalThis.__PIXI_APP__ = app;")}
           />
         </div>
-        globalThis.__PIXI_APP__ = app;</code
-      >
+        globalThis.__PIXI_APP__ = app;
+      </code>
       or when you're not using a PIXI.Application:
 
       <code>
@@ -46,8 +46,8 @@
       After creating the <i>Phaser.Game</i>
       <code>const game = new Phaser.Game(...)</code>
       add the line:
-      <code class="with-copy"
-        ><div class="copy">
+      <code class="with-copy">
+        <div class="copy">
           <ToggleButton
             icon="copydown"
             hint="Copy to clipboard"
@@ -56,8 +56,8 @@
               copyToClipboard("globalThis.__PHASER_GAME__ = game;")}
           />
         </div>
-        globalThis.__PHASER_GAME__ = game;</code
-      >
+        globalThis.__PHASER_GAME__ = game;
+      </code>
     </div>
   </div>
 </div>

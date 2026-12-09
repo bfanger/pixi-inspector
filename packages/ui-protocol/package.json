@@ -8,14 +8,14 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/dat.gui": "^0.7.13",
     "blender-elements": "workspace:*",
     "dat.gui": "^0.7.9",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "svelte": "^5.57.3",
-    "vite": "^8.3.5"
+    "svelte": "^5.60.2",
+    "vite": "^8.4.2"
   }
 }

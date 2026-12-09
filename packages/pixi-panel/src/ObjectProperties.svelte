@@ -192,8 +192,8 @@
               step={0.1}
               rounded="bottom"
               setValue={(value) => setValue({ property: "pivotY", value })}
-            /></Property
-          >
+            />
+          </Property>
         </Box>
       {/if}
     </Box>

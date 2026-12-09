@@ -8,12 +8,10 @@
 <div style="display: grid; min-height: calc(100svh - 32px);">
   <SplitPanels direction="column">
     <SplitPanel minHeight={16}>
-      <div class="example-panel" style:background-color="lawngreen">
-        1
-      </div></SplitPanel
-    >
-    <SplitPanel {size} minHeight={100}
-      ><div class="example-panel" style:background-color="lightcoral">
+      <div class="example-panel" style:background-color="lawngreen">1</div>
+    </SplitPanel>
+    <SplitPanel {size} minHeight={100}>
+      <div class="example-panel" style:background-color="lightcoral">
         <h1>{size}</h1>
         <button onclick={() => (size = 3)}>Size = 3</button>
         <button onclick={() => (size = 1)}>Size = 1</button>
