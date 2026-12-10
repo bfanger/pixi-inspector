@@ -3,12 +3,11 @@ This is a mono repo containing Svelte & Typescript projects & packages used for 
 ## File Structure
 
 ```
-├── apps/                   # Example projects and Browser extensions
-│   ├── bunnymark/          # Benchmarking app
+├── browser-extensions/     # Browser extensions
 │   ├── chrome-extension/   # Chrome browser extension
-│   ├── firefox-extension/  # Firefox browser extension
-│   ├── example-phaser-project/
-│   └── example-pixi-project/
+│   └── firefox-extension/  # Firefox browser extension
+│
+├── demo-apps/              # Multiple example projects with debugging objects exposed
 │
 ├── packages/               # Shared packages
 │   ├── blender-elements/   # Blender-inspired UI components

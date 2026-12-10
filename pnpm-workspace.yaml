@@ -1,5 +1,6 @@
 packages:
-  - apps/*
+  - browser-extensions/*
+  - demo-apps/*
   - packages/*
 allowBuilds:
   esbuild: false

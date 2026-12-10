@@ -1,5 +1,5 @@
 {
-  "name": "example-phaser-project",
+  "name": "phaser-demo",
   "license": "MIT",
   "scripts": {
     "dev": "vite dev --port 5174"

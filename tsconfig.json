@@ -34,8 +34,5 @@
     "packages/blender-elements/.storybook/main.ts",
     "packages/blender-elements/.storybook/preview.ts"
   ],
-  "exclude": [
-    "apps/example-excalibur-project/res/*.tsx",
-    "apps/example-excalibur-project/dist/**"
-  ]
+  "exclude": ["demo-apps/excalibur/res/*.tsx", "demo-apps/excalibur/dist/**"]
 }

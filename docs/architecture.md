@@ -1,11 +1,19 @@
 # Overview
 
-- apps
-  - chrome-extension: Contains Chrome specific code
-  - example-pixi-project: Project that exposes the PIXI.Application as `__PIXI_APP__` for debugging.
-- packages:
-  - pixi-panel: The UI to debug a PixiJS application
-  - blender-elements: Standalone UI components that mimic the Blender UI
+```
+├── browser-extensions/     # Browser extensions
+│   ├── chrome-extension/   # Chrome specific code
+│   └── firefox-extension/  # Firefox specific code
+│
+├── demo-apps/              # Example projects for each supported game engine,
+│                           # each exposing its app/game instance for debugging
+│
+└── packages/
+    ├── pixi-panel/         # The "Pixi DevTools" browser panel
+    ├── blender-elements/   # UI components that mimic the Blender GUI,
+    ├── ui-protocol/        # Component based communication protocol for browser extensions
+    └── excalibur-devtools/ # Excalibur panel built with ui-protocol
+```
 
 # pixi-devtools
 

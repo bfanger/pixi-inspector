@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.json",
+  "exclude": ["demo-apps/excalibur/res/tileset.tsx"]
+}

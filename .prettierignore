@@ -1,8 +1,8 @@
-/apps/chrome-extension/build
-/apps/firefox-extension/build
-/apps/firefox-extension/profile
-/apps/example-excalibur-project/res/tileset.tsx
-/apps/example-excalibur-project/dist
+/browser-extensions/chrome-extension/build
+/browser-extensions/firefox-extension/build
+/browser-extensions/firefox-extension/profile
+/demo-apps/excalibur/res/tileset.tsx
+/demo-apps/excalibur/dist
 /pnpm-lock.yaml
 /.pnpm-store
 /.svelte-check

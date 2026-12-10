@@ -2,7 +2,8 @@
   "name": "pixi-devtools-monorepo",
   "private": true,
   "workspaces": [
-    "apps/*",
+    "browser-extensions/*",
+    "demo-apps/*",
     "packages/*"
   ],
   "type": "module",

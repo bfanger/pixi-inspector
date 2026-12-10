@@ -1,9 +1,9 @@
 node_modules
 /.svelte-check
-/apps/chrome-extension/build
+/browser-extensions/chrome-extension/build
 /chrome-extension.zip
-/apps/firefox-extension/build
-/apps/firefox-extension/web-ext-artifacts
+/browser-extensions/firefox-extension/build
+/browser-extensions/firefox-extension/web-ext-artifacts
 /packages/blender-elements/.histoire/
 
 *storybook.log
