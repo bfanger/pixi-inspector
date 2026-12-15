@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type ViteUserConfig } from "vitest/config";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
@@ -14,4 +15,7 @@ export default defineConfig({
       provider: playwright(),
     },
   },
+  server: existsSync("/.dockerenv")
+    ? { host: true, watch: { usePolling: true, interval: 1000 } }
+    : undefined,
 });

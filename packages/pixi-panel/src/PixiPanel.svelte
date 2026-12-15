@@ -74,12 +74,12 @@
   async function uiConnect() {
     //@ts-ignore
     const module = await import("../build/ui-connect.txt?raw");
-    return module.default as string;
+    return module.default;
   }
   async function uiLegacy() {
     //@ts-ignore
     const module = await import("../build/ui-legacy.txt?raw");
-    return module.default as string;
+    return module.default;
   }
 
   function addConnection(target: string) {

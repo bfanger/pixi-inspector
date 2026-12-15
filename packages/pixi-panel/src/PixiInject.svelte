@@ -10,7 +10,7 @@
   async function load() {
     //@ts-ignore
     const module = await import("../build/ui-legacy.txt?raw");
-    onload(module.default as string);
+    onload(module.default);
   }
 </script>
 
