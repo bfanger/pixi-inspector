@@ -26,7 +26,7 @@
           `slot${i}`,
           createRawSnippet(() => ({
             render() {
-              return `slot ${i + offset + 1}`;
+              return `<div>slot ${i + offset + 1}</div>`;
             },
           })),
         ]),
