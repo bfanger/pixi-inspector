@@ -100,9 +100,9 @@ export default function treeViewController<T extends WeakKey>(
   ): number | undefined {
     const count = getExpanded(key, parents);
     if (count) {
+      const nestedParents = [key, ...parents]; // shared by all children
       for (let i = 0; i < count; i++) {
         const nestedKey = getNestedKey(key, i);
-        const nestedParents = [key, ...parents];
         if (fn(nestedKey, nestedParents, position)) {
           return undefined;
         }
@@ -172,14 +172,11 @@ export default function treeViewController<T extends WeakKey>(
     render(key) {
       const parents = parentsStore.get(key) ?? [];
       const depth = parents.length;
-      const count = getExpanded(key, parents);
       const props: TreeViewRowProps = {
         indent: depth - 1,
         label: "",
         active: false,
-        expanded: typeof count === "number" ? true : count,
       };
-      syncProps(key, props, parents);
       return defineUI({
         component: "TreeViewRow",
         props,

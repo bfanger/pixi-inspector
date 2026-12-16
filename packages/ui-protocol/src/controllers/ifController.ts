@@ -10,25 +10,22 @@ export default function ifController<T>(
   whenTruthy: (ref: { value: T }) => UIProtocolInit[],
   whenFalsy: () => UIProtocolInit[] = () => [],
 ) {
-  const ref = { value: getValue() };
-
-  let previous = ref.value;
+  const ref: { value: T | Falsy } = { value: undefined };
+  let previous: boolean | undefined;
 
   return defineUI({
     component: "Fragment",
-    slots: {
-      children: ref.value ? whenTruthy(ref as { value: T }) : whenFalsy(),
-    },
+    children: [],
     sync(patch) {
       const next = getValue();
       if (next) {
         ref.value = next;
       }
-      if (!previous === !next) {
+      if (previous === !!next) {
         return;
       }
-      previous = next;
       const children = next ? whenTruthy(ref as { value: T }) : whenFalsy();
+      previous = !!next;
       const previousLength = this.slots!.children.length;
 
       for (let i = 0; i < Math.min(children.length, previousLength); i++) {

@@ -4,23 +4,20 @@ export default function switchController<T extends string>(
   selected: () => T | undefined,
   choices: Record<T, UIProtocolInit | (() => UIProtocolInit)>,
 ) {
-  let previous = selected();
-  let choice = previous === undefined ? undefined : choices[previous];
-  let ui: UIProtocolInit | undefined =
-    typeof choice === "function" ? choice() : choice;
+  let previous: T | undefined;
 
   return defineUI({
     component: "Fragment",
-    children: ui ? [ui] : [],
+    children: [],
     sync(patch) {
       const current = selected();
       if (current === previous) {
         return;
       }
-      previous = current;
-      choice = current === undefined ? undefined : choices[current];
+      const choice = current === undefined ? undefined : choices[current];
       if (choice) {
-        ui = typeof choice === "function" ? choice() : choice;
+        const ui: UIProtocolInit =
+          typeof choice === "function" ? choice() : choice;
         if (this.slots?.children.length === 0) {
           patch.appends.push(ui);
         } else {
@@ -32,6 +29,7 @@ export default function switchController<T extends string>(
       } else if (this.slots?.children.length === 1) {
         patch.truncate.children = 0;
       }
+      previous = current;
     },
   });
 }

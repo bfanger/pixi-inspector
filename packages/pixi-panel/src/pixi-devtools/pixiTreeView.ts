@@ -120,28 +120,18 @@ export default function pixiTreeView(legacy: PixiDevtools) {
           },
           initSlots(node: UniversalNode, parents: UniversalNode[]) {
             const selectableProps = {
+              icon: "restrict_select_off" as
+                "restrict_select_off" | "restrict_select_on",
               transparent: true,
-              hint: "Disable right-click selection",
-              muted: getSelectableMuted(),
               width: 13,
               height: 14,
-              icon: legacy.selection.selectable(node)
-                ? ("restrict_select_off" as const)
-                : ("restrict_select_on" as const),
+              muted: false,
+              hint: "Disable right-click selection",
             };
-            function getSelectableMuted() {
-              return parents.some(
-                (parent) => !legacy.selection.selectable(parent),
-              );
-            }
-            function getVisibleMuted() {
-              return parents.some((p) => "visible" in p && !p.visible);
-            }
             return {
               children: [
                 {
                   component: "ToggleButton",
-                  props: selectableProps,
                   events: {
                     onclick() {
                       if (legacy.selection.selectable(node)) {
@@ -156,42 +146,40 @@ export default function pixiTreeView(legacy: PixiDevtools) {
                     selectableProps.icon = legacy.selection.selectable(node)
                       ? "restrict_select_off"
                       : "restrict_select_on";
-                    selectableProps.muted = getSelectableMuted();
+                    selectableProps.muted = parents.some(
+                      (parent) => !legacy.selection.selectable(parent),
+                    );
                     patch.props = selectableProps;
                   },
                 },
                 ifController(
                   () => ("visible" in node ? node : false),
                   (ref) => {
-                    const props = {
-                      icon: ref.value.visible
-                        ? ("hide_off" as const)
-                        : ("hide_on" as const),
+                    const visibleProps = {
+                      icon: "hide_off" as "hide_off" | "hide_on",
                       transparent: true,
                       width: 15,
                       height: 11,
-                      muted: getVisibleMuted(),
+                      muted: false,
                       hint: "",
                     };
                     return [
                       {
                         component: "ToggleButton",
-                        props,
                         events: {
                           onclick() {
                             ref.value.visible = !ref.value.visible;
                             return 3;
                           },
                         },
-                        sync(patch: any) {
-                          props.icon = ref.value.visible
-                            ? "hide_off"
-                            : "hide_on";
-                          props.hint = ref.value.visible
-                            ? "Hide (h)"
-                            : "Show (h)";
-                          props.muted = getVisibleMuted();
-                          patch.props = props;
+                        sync(patch) {
+                          const { visible } = ref.value;
+                          visibleProps.icon = visible ? "hide_off" : "hide_on";
+                          visibleProps.hint = visible ? "Hide (h)" : "Show (h)";
+                          visibleProps.muted = parents.some(
+                            (p) => "visible" in p && !p.visible,
+                          );
+                          patch.props = visibleProps;
                         },
                       },
                     ];

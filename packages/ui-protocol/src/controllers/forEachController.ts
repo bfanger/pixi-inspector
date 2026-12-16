@@ -8,10 +8,10 @@ export default function forEachController<T>(
   all: () => readonly T[],
   createChild: (entry: T, index: number) => UIProtocolInit,
 ) {
-  let previous = all().slice(0);
+  let previous: T[] = [];
   return defineUI({
     component: "Fragment",
-    children: previous.map((key, i) => createChild(key, i)),
+    children: [],
     sync(patch) {
       const next = all().slice(0);
       const min = Math.min(previous.length, next.length);

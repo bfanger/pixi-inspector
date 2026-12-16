@@ -66,7 +66,6 @@ export function initLegacyUI(): UIProtocolInit[] {
         children: [
           {
             component: "SplitPanels",
-            props: { direction: "column" },
             sync(patch) {
               patch.props = { direction };
             },
@@ -119,7 +118,6 @@ function initSceneGraph(): UIProtocolInit {
   let previous$pixi: any = undefined;
   return defineUI({
     component: "PixiSceneGraph",
-    value: false,
     sync(patch) {
       if (previous$pixi !== win.$pixi) {
         if (win.$pixi) {
@@ -198,7 +196,7 @@ function propertyTabs(): UIProtocolInit[] {
   } as const;
   type TabKey = keyof typeof allTabs;
 
-  let previous$pixi: any = win.$pixi;
+  let previous$pixi: any = {};
   let definitions: ReturnType<typeof properties.definitions>;
   let preferredTab: TabKey = "text";
   let availableTabs: TabKey[] = [];
@@ -221,7 +219,6 @@ function propertyTabs(): UIProtocolInit[] {
       activeTab = availableTabs.at(-1);
     }
   }
-  detect();
 
   function enabledTabs() {
     return Object.fromEntries(
@@ -286,10 +283,6 @@ function propertyTabs(): UIProtocolInit[] {
     }),
     {
       component: "Tabs",
-      props: {
-        tabs: enabledTabs(),
-        active: activeTab,
-      },
       children: [
         {
           component: "Box",

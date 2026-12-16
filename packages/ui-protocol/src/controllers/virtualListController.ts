@@ -18,12 +18,10 @@ export default function virtualListController<T>(options: {
   const itemToSlotMap = new Map<T, `slot${number}`>();
   let offset = 0;
   let count = 0;
-  let total = getKeys(offset, count).total;
+  let total: number | undefined;
 
   return defineUI({
     component: "VirtualList",
-    props: { ...props, total },
-    value: [],
     slots: {},
     events: {
       render: [

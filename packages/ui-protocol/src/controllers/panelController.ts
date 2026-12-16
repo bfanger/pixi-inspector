@@ -21,7 +21,7 @@ export default function panelController(
       expanded,
       content,
     },
-    children: content ? [child()] : [],
+    children: [],
     events: {
       setContent(value) {
         content = value;

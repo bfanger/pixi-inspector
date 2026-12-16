@@ -10,7 +10,7 @@ evalListen(
   "connect",
   rootController(() => {
     let attempt = 0;
-    let detected = detect();
+    let detected: ReturnType<typeof detect>;
 
     return [
       refreshController({
