@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyValues, syncTree } from "../src/tree-fns";
+import type { TreeControllerNode, TreeInit } from "../src/types";
 import { createTestControllerTree } from "./createTestControllerTree";
 
 describe("syncTree()", () => {
@@ -209,4 +210,242 @@ describe("syncTree()", () => {
         }
       `);
   });
+
+  it("should apply changed props and appends from the initial sync to the init", () => {
+    const tree: TreeControllerNode = {
+      slots: { children: [] },
+      sync(patch) {
+        patch.appends.push(
+          {
+            ...createButton("static"),
+            sync(patch) {
+              patch.props = { label: "dynamic" };
+            },
+          },
+          {
+            component: "Fragment",
+            children: [createButton("existing")],
+            sync(patch) {
+              patch.appends.push(createButton("appended"));
+            },
+          },
+        );
+      },
+    };
+    expect(syncTree(tree, [], applyValues(tree, []))).toMatchInlineSnapshot(`
+      {
+        "appends": [
+          {
+            "component": "Button",
+            "events": undefined,
+            "path": [
+              {
+                "index": 0,
+                "slot": "children",
+              },
+            ],
+            "props": {
+              "label": "dynamic",
+            },
+            "setValue": undefined,
+            "value": undefined,
+          },
+          {
+            "component": "Fragment",
+            "events": undefined,
+            "path": [
+              {
+                "index": 1,
+                "slot": "children",
+              },
+            ],
+            "props": {},
+            "setValue": undefined,
+            "slots": {
+              "children": [
+                {
+                  "component": "Button",
+                  "events": undefined,
+                  "path": [
+                    {
+                      "index": 1,
+                      "slot": "children",
+                    },
+                    {
+                      "index": 0,
+                      "slot": "children",
+                    },
+                  ],
+                  "props": {
+                    "label": "existing",
+                  },
+                  "setValue": undefined,
+                  "value": undefined,
+                },
+                {
+                  "component": "Button",
+                  "events": undefined,
+                  "path": [
+                    {
+                      "index": 1,
+                      "slot": "children",
+                    },
+                    {
+                      "index": 1,
+                      "slot": "children",
+                    },
+                  ],
+                  "props": {
+                    "label": "appended",
+                  },
+                  "setValue": undefined,
+                  "value": undefined,
+                },
+              ],
+            },
+            "value": undefined,
+          },
+        ],
+        "errors": [],
+        "props": [],
+        "replacements": [],
+        "truncates": [],
+        "value": [],
+      }
+    `);
+  });
+
+  it("should apply replacements from the initial sync to the init", () => {
+    const tree: TreeControllerNode = {
+      slots: { children: [] },
+      sync(patch) {
+        patch.appends.push({
+          component: "Fragment",
+          children: [createButton("old")],
+          sync(patch) {
+            patch.replacements.push({
+              ...createButton("replaced"),
+              index: 0,
+            });
+          },
+        });
+      },
+    };
+    expect(syncTree(tree, [], applyValues(tree, []))).toMatchInlineSnapshot(`
+      {
+        "appends": [
+          {
+            "component": "Fragment",
+            "events": undefined,
+            "path": [
+              {
+                "index": 0,
+                "slot": "children",
+              },
+            ],
+            "props": {},
+            "setValue": undefined,
+            "slots": {
+              "children": [
+                {
+                  "component": "Button",
+                  "events": undefined,
+                  "path": [
+                    {
+                      "index": 0,
+                      "slot": "children",
+                    },
+                    {
+                      "index": 0,
+                      "slot": "children",
+                    },
+                  ],
+                  "props": {
+                    "label": "replaced",
+                  },
+                  "setValue": undefined,
+                  "value": undefined,
+                },
+              ],
+            },
+            "value": undefined,
+          },
+        ],
+        "errors": [],
+        "props": [],
+        "replacements": [],
+        "truncates": [],
+        "value": [],
+      }
+    `);
+  });
+
+  it("should apply truncates from the initial sync to the init", () => {
+    const tree: TreeControllerNode = {
+      slots: { children: [] },
+      sync(patch) {
+        patch.appends.push({
+          component: "Fragment",
+          slots: {
+            children: [createButton("kept"), createButton("truncated")],
+            removed: [createButton("removed")],
+          },
+          sync(patch) {
+            patch.truncate = { children: 1, removed: null };
+          },
+        });
+      },
+    };
+    expect(syncTree(tree, [], applyValues(tree, []))).toMatchInlineSnapshot(`
+      {
+        "appends": [
+          {
+            "component": "Fragment",
+            "events": undefined,
+            "path": [
+              {
+                "index": 0,
+                "slot": "children",
+              },
+            ],
+            "props": {},
+            "setValue": undefined,
+            "slots": {
+              "children": [
+                {
+                  "component": "Button",
+                  "events": undefined,
+                  "path": [
+                    {
+                      "index": 0,
+                      "slot": "children",
+                    },
+                    {
+                      "index": 0,
+                      "slot": "children",
+                    },
+                  ],
+                  "props": {
+                    "label": "kept",
+                  },
+                  "setValue": undefined,
+                  "value": undefined,
+                },
+              ],
+            },
+            "value": undefined,
+          },
+        ],
+        "errors": [],
+        "props": [],
+        "replacements": [],
+        "truncates": [],
+        "value": [],
+      }
+    `);
+  });
 });
+
+function createButton(label: string): TreeInit {
+  return { component: "Button", props: { label } };
+}

@@ -335,31 +335,9 @@ function createInit(
     init.slots = { children: init.children };
     delete init.children;
   }
-  const {
-    component,
-    props = {},
-    value,
-    slots,
-    children,
-    getValue,
-    ...rest
-  } = init;
-  const node: TreeControllerNode = { ...rest };
-  const dto: TreePatchInitDto = {
-    path,
-    component,
-    props,
-    events: undefined,
-    value,
-    setValue: node.setValue ? true : undefined,
-  };
-  if (node.events) {
-    dto.events = Object.entries(node.events).map(([event, fn]) =>
-      typeof fn === "function"
-        ? { event }
-        : { event, debounce: fn[1].debounce, throttle: fn[1].throttle },
-    );
-  }
+  const { component, props, value, children, getValue, ...rest } = init;
+  const node: TreeControllerNode = rest;
+
   if (getValue) {
     if (node.sync) {
       const initSync = node.sync.bind(node);
@@ -372,21 +350,74 @@ function createInit(
         patch.value = getValue();
       };
     }
-    if (!("value" in init)) {
-      dto.value = getValue();
-    }
   }
-  if (slots) {
+
+  const patch: TreePatch = {
+    props,
+    value,
+    replacements: [],
+    appends: [],
+    truncate: {},
+  };
+  try {
+    node.sync?.(patch);
+    if (
+      patch.appends.length > 0 ||
+      patch.replacements.length > 0 ||
+      Object.keys(patch.truncate).length > 0
+    ) {
+      if (!node.slots) {
+        throw new Error("slot operations require a slots: {}");
+      }
+      for (const {
+        index,
+        slot = "children",
+        ...replacement
+      } of patch.replacements) {
+        node.slots[slot][index] = replacement;
+      }
+      for (const { slot = "children", ...append } of patch.appends) {
+        node.slots[slot] ??= [];
+        node.slots[slot].push(append);
+      }
+      for (const [slot, length] of Object.entries(patch.truncate)) {
+        if (length === null) {
+          delete node.slots[slot];
+        } else {
+          node.slots[slot].length = length;
+        }
+      }
+    }
+  } catch (err) {
+    // Not added to the patch.errors: A new ErrorBoundary can't receive errors until it's mounted.
+    console.error(err);
+  }
+  const dto: TreePatchInitDto = {
+    path,
+    component,
+    props: patch.props ?? {},
+    events: undefined,
+    value: patch.value,
+    setValue: node.setValue ? true : undefined,
+  };
+
+  if (node.events) {
+    dto.events = Object.entries(node.events).map(([event, fn]) =>
+      typeof fn === "function"
+        ? { event }
+        : { event, debounce: fn[1].debounce, throttle: fn[1].throttle },
+    );
+  }
+  if (node.slots) {
+    const nested = node.slots as Record<string, TreeInit[]>;
     dto.slots = {};
     node.slots = {};
-    for (const [slot, inits] of Object.entries(slots)) {
-      dto.slots[slot] = [];
-      node.slots[slot] = [];
-      for (let i = 0; i < inits.length; i++) {
-        const child = createInit(inits[i], [...path, { slot, index: i }]);
-        dto.slots[slot].push(child.dto);
-        node.slots[slot][i] = child.node;
-      }
+    for (const [slot, slotInits] of Object.entries(nested)) {
+      const created = slotInits.map((child, index) =>
+        createInit(child, [...path, { slot, index }]),
+      );
+      dto.slots[slot] = created.map((child) => child.dto);
+      node.slots[slot] = created.map((child) => child.node);
     }
   }
 

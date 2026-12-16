@@ -14,7 +14,7 @@ export default function awaitController(
   }
   let settled = false;
   let synced = false;
-  let tick = false;
+  let tick = true;
   promise.finally(() => {
     settled = true;
   });
@@ -22,7 +22,6 @@ export default function awaitController(
   return defineUI({
     component: "Refresh",
     props: { interval: 50 },
-    value: tick,
     sync(patch) {
       if (synced) {
         return;

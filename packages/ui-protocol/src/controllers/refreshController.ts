@@ -19,11 +19,10 @@ export default function refreshController({
   refresh,
   ...props
 }: RefreshOptions): RefreshInit {
-  let tick = false;
+  let tick = true;
   return {
     component: "Refresh",
     props,
-    value: tick,
     sync(patch) {
       tick = !tick;
       patch.value = tick;
