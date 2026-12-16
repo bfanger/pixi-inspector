@@ -1,5 +1,6 @@
 import Fragment from "./Fragment.svelte";
 import ErrorBoundary from "./ErrorBoundary.svelte";
+import ImageCache from "./ImageCache.svelte";
 import Refresh from "./Refresh.svelte";
 import Trigger from "./Trigger.svelte";
 import NumberInput from "blender-elements/src/NumberInput/NumberInput.svelte";
@@ -20,10 +21,12 @@ import ToggleButton from "blender-elements/src/ToggleButton/ToggleButton.svelte"
 import TreeViewRow from "blender-elements/src/TreeViewRow/TreeViewRow.svelte";
 import VirtualList from "blender-elements/src/VirtualList/VirtualList.svelte";
 import Region from "blender-elements/src/Region/Region.svelte";
+import ImageViewer from "blender-elements/src/ImageViewer/ImageViewer.svelte";
 
 const components = {
   Fragment,
   ErrorBoundary,
+  ImageCache,
   Refresh,
   Trigger,
   Box,
@@ -44,6 +47,7 @@ const components = {
   TreeViewRow,
   VirtualList,
   Region,
+  ImageViewer,
 } as const;
 
 type BaseComponents = {

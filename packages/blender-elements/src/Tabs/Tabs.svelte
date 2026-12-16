@@ -104,7 +104,10 @@
 
   .content {
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
     flex-grow: 1;
+
     background: #303030;
   }
 </style>

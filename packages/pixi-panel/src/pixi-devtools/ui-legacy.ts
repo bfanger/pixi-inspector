@@ -16,6 +16,7 @@ import rootController from "ui-protocol/src/controllers/rootController";
 import { session } from "./storage";
 import pixiTreeView from "./pixiTreeView";
 import pixiToolbar from "./pixiToolbar";
+import pixiMaterialTab from "./pixiMaterialTab";
 
 const legacy = pixiDevtools() as PixiDevtools;
 legacy.selection = pixiDevtoolsSelection();
@@ -188,11 +189,15 @@ function initSceneGraph(): UIProtocolInit {
 }
 
 function propertyTabs(): UIProtocolInit[] {
-  const appRef = { value: legacy.app() };
+  const appRef: Parameters<typeof pixiApplicationTab>[0] = { value: undefined };
+  const materialRef: Parameters<typeof pixiMaterialTab>[0] = {
+    value: undefined,
+  };
   const allTabs = {
     scene: { icon: "scene_data", label: "Scene Properties" },
     object: { icon: "object_data", label: "Object Properties" },
     text: { icon: "font_data", label: "Text Properties" },
+    material: { icon: "material_data", label: "Material Properties" },
   } as const;
   type TabKey = keyof typeof allTabs;
 
@@ -204,17 +209,25 @@ function propertyTabs(): UIProtocolInit[] {
 
   function detect() {
     definitions = properties.definitions();
+    availableTabs = [];
     const sceneVisible =
       appRef.value?.ticker || appRef.value?.renderer?.background?.color;
-    availableTabs = sceneVisible ? ["scene"] : [];
-    for (const key of Object.keys(allTabs)) {
-      const tab = key as keyof typeof definitions;
-      if (definitions[tab] && definitions[tab].length !== 0) {
-        availableTabs.push(tab);
-      }
+    if (sceneVisible) {
+      availableTabs.push("scene");
+    }
+    if (definitions.object.length !== 0) {
+      availableTabs.push("object");
+    }
+    if (definitions.text.length !== 0) {
+      availableTabs.push("text");
+    }
+    if (materialRef.value) {
+      availableTabs.push("material");
     }
     if (availableTabs.includes(preferredTab)) {
       activeTab = preferredTab;
+    } else if (availableTabs.includes("object")) {
+      activeTab = "object";
     } else {
       activeTab = availableTabs.at(-1);
     }
@@ -303,6 +316,7 @@ function propertyTabs(): UIProtocolInit[] {
                       component: "PixiTextProperties",
                       ...initPanel("text"),
                     }),
+                  material: () => pixiMaterialTab(materialRef),
                 }),
               ],
             ),
@@ -321,6 +335,7 @@ function propertyTabs(): UIProtocolInit[] {
           return;
         }
         appRef.value = nextApp;
+        materialRef.value = win.$pixi?.texture;
         previous$pixi = win.$pixi;
         detect();
         patch.props = {
