@@ -1,6 +1,6 @@
 import Fragment from "./Fragment.svelte";
 import ErrorBoundary from "./ErrorBoundary.svelte";
-import ImageCache from "./ImageCache.svelte";
+import BlobURL from "./BlobURL.svelte";
 import Refresh from "./Refresh.svelte";
 import Trigger from "./Trigger.svelte";
 import NumberInput from "blender-elements/src/NumberInput/NumberInput.svelte";
@@ -26,7 +26,7 @@ import ImageViewer from "blender-elements/src/ImageViewer/ImageViewer.svelte";
 const components = {
   Fragment,
   ErrorBoundary,
-  ImageCache,
+  BlobURL,
   Refresh,
   Trigger,
   Box,

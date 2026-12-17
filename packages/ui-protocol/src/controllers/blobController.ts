@@ -1,0 +1,116 @@
+import defineUI from "../svelte/defineUI";
+
+export type BlobSource =
+  Blob | ImageBitmap | HTMLImageElement | HTMLCanvasElement | HTMLVideoElement;
+
+let autoId = 0;
+
+/**
+ * Transfer a file or image from the inspected page to DevTools panel.
+ */
+export default function blobController(
+  getValue: () => { source: BlobSource; version?: number } | undefined,
+  setURL: (src: string) => number,
+) {
+  let active:
+    | {
+        request: { source: BlobSource; version?: number };
+        promise?: Promise<void>; // undefined when settled
+        id?: string; // assigned when dataUrl is prepared
+        dataUrl?: string; // send during sync
+      }
+    | undefined;
+  let lastUrl: string | undefined;
+  const revoke: string[] = [];
+  let tick = true;
+
+  async function prepare(request: { source: BlobSource; version?: number }) {
+    let blob: Blob;
+    if (request.source instanceof Blob) {
+      blob = request.source;
+    } else {
+      try {
+        blob = await draw(request.source);
+      } catch (err) {
+        console.warn(new Error("Drawing image failed", { cause: err }));
+        return;
+      }
+    }
+    try {
+      const dataUrl = `data:${blob.type};base64,${(await blob.bytes()).toBase64()}`;
+      if (isRequestEqual(request, active?.request)) {
+        active!.id = `${Math.random().toString(16).slice(2)}-${++autoId}`;
+        active!.dataUrl = dataUrl;
+      }
+    } catch (err) {
+      console.warn("Encoding to data url failed", err);
+      return;
+    }
+  }
+
+  return defineUI({
+    component: "BlobURL",
+    sync(patch) {
+      const next = getValue();
+      if (!isRequestEqual(next, active?.request)) {
+        active = next && {
+          request: { ...next },
+          promise: prepare(next).finally(() => {
+            if (isRequestEqual(next, active?.request)) {
+              active!.promise = undefined;
+            }
+          }),
+        };
+      }
+      if (active?.promise) {
+        // Changing the value makes the BlobURL component check again
+        tick = !tick;
+        patch.value = tick;
+      }
+      if (active?.id && active.dataUrl) {
+        patch.props = {
+          upload: { id: active.id, dataUrl: active.dataUrl },
+          revoke: revoke.splice(0),
+        };
+        active.dataUrl = undefined;
+      } else if (revoke.length > 0) {
+        patch.props = { revoke: revoke.splice(0) };
+      }
+    },
+    events: {
+      setURL(id, src) {
+        if (id !== active?.id || !isRequestEqual(getValue(), active.request)) {
+          revoke.push(src);
+          return 0;
+        }
+        if (lastUrl) {
+          revoke.push(lastUrl);
+        }
+        lastUrl = src;
+        return setURL(src);
+      },
+      check() {
+        return 0;
+      },
+    },
+  });
+}
+
+async function draw(source: Exclude<BlobSource, Blob>) {
+  const [width, height] =
+    "naturalWidth" in source
+      ? [source.naturalWidth, source.naturalHeight]
+      : "videoWidth" in source
+        ? [source.videoWidth, source.videoHeight]
+        : [source.width, source.height];
+  const canvas = new OffscreenCanvas(width, height);
+  canvas.getContext("2d")!.drawImage(source, 0, 0);
+  return await canvas.convertToBlob({ type: "image/webp", quality: 1 });
+}
+
+function isRequestEqual(
+  a: { source: BlobSource; version?: number } | undefined,
+  b: { source: BlobSource; version?: number } | undefined,
+) {
+  return a?.source === b?.source && a?.version === b?.version;
+}

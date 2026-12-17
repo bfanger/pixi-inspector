@@ -17,6 +17,10 @@ This is a mono repo containing Svelte & Typescript projects & packages used for 
 ├── docs/                   # Documentation
 ```
 
+## Browser support
+
+The extension only runs in the latest desktop Chrome and Firefox, so use modern APIs directly. Skip fallbacks for features that are supported in both.
+
 ## Formatting
 
 When writing or editing code try to follow Prettier formatting rules using the default prettier settings.

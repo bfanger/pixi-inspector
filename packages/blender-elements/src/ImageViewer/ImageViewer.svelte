@@ -7,8 +7,10 @@
 <script lang="ts">
   type Props = {
     src: string;
+    /** Keeps the zoom & offset when the src changes */
+    id?: string;
   };
-  let { src }: Props = $props();
+  let { src, id }: Props = $props();
   let naturalWidth = $state(1);
   let naturalHeight = $state(1);
   let clientWidth = $state(1);
@@ -16,8 +18,9 @@
   let isDragging = false;
   let lastMousePos = { x: 0, y: 0 };
 
-  let zoom = $derived(zooms[src] ?? 1);
-  let offset = $derived(offsets[src] ?? { x: 0, y: 0 });
+  let key = $derived(id ?? src);
+  let zoom = $derived(zooms[key] ?? 1);
+  let offset = $derived(offsets[key] ?? { x: 0, y: 0 });
   let width = $derived(naturalWidth * zoom);
   let height = $derived(naturalHeight * zoom);
   let left = $derived(Math.round(clientWidth / 2 - width / 2 - offset.x));
@@ -32,11 +35,11 @@
   onwheel={(e) => {
     e.preventDefault();
     const zoomFactor = Math.exp(-e.deltaY * 0.003);
-    offsets[src] = {
+    offsets[key] = {
       x: offset.x * zoomFactor,
       y: offset.y * zoomFactor,
     };
-    zooms[src] = zoom * zoomFactor;
+    zooms[key] = zoom * zoomFactor;
   }}
   onmousedown={(e) => {
     if (e.button === 0 || e.button === 1) {
@@ -49,7 +52,7 @@
     if (isDragging) {
       const deltaX = e.clientX - lastMousePos.x;
       const deltaY = e.clientY - lastMousePos.y;
-      offsets[src] = {
+      offsets[key] = {
         x: offset.x - deltaX,
         y: offset.y - deltaY,
       };
@@ -75,7 +78,7 @@
     style:height="{Math.max(0, top)}px"
   ></div>
   <div class="panel" style:top="{top + height}px"></div>
-  {#key src}
+  {#key key}
     <img
       {src}
       alt=""
