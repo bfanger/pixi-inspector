@@ -115,22 +115,27 @@ describe("blobController", () => {
       upload: { id: expect.any(String), dataUrl: dataURL("a") },
       revoke: [],
     });
-    expect(sync()).toMatchObject({ value: [], props: [] });
+    const patch = sync();
+    expect(patch.props).toEqual([]);
+    expect(patch.value.map(({ value }) => value)).toEqual([true]); // Resent, but no longer toggling
     expect(setURL).not.toHaveBeenCalled();
   });
 
   it("should toggle the value until prepared and upload on check", async () => {
     const { sync, check } = setup({ value: { source: createImage("a") } });
-    expect(sync().value).toHaveLength(1);
-    expect(sync().value).toHaveLength(1);
+    const values = () => sync().value.map(({ value }) => value);
+    expect(values()).toEqual([false]);
+    expect(values()).toEqual([true]);
     await new Promise((resolve) => setTimeout(resolve, 20));
     const patch = check();
-    expect(patch.value).toEqual([]);
+    expect(patch.value.map(({ value }) => value)).toEqual([true]);
     expect(patch.props[0]?.values.upload).toEqual({
       id: expect.any(String),
       dataUrl: dataURL("a"),
     });
-    expect(sync()).toMatchObject({ value: [], props: [] });
+    const next = sync();
+    expect(next.props).toEqual([]);
+    expect(next.value.map(({ value }) => value)).toEqual([true]);
   });
 
   it("should use the result of the callback as sync depth", async () => {
@@ -180,18 +185,18 @@ describe("blobController", () => {
     expect(revoked()).toEqual(["blob:a"]);
   });
 
-  it("should revoke the url when it is no longer the desired version", async () => {
+  it("should use the url of the latest upload when a newer version is requested", async () => {
     const image = createImage("a");
     const state = { value: { source: image, version: 1 } };
     const { receive, respond, setURL, revoked } = setup(state);
     await receive();
     state.value = { source: image, version: 2 }; // Not synced yet
     respond("blob:a1");
-    expect(setURL).not.toHaveBeenCalled();
-    expect(revoked()).toEqual(["blob:a1"]);
+    expect(setURL.mock.calls).toEqual([["blob:a1"]]);
+    expect(revoked()).toEqual([]);
   });
 
-  it("should keep the url that was set while newer versions are uploading", async () => {
+  it("should use the url of each upload while newer versions are requested", async () => {
     const image = createImage("a1");
     const state = { value: { source: image, version: 1 } };
     const { receive, respond, setURL, sync, props } = setup(state);
@@ -206,26 +211,51 @@ describe("blobController", () => {
       state.value = { source: image, version: version + 1 }; // Changed before the url arrived
       respond(`blob:a${version}`);
       sync();
-      expect(props().revoke).not.toContain("blob:a1");
+      expect(props().revoke).toEqual([`blob:a${version - 1}`]);
     }
-    expect(setURL.mock.calls).toEqual([["blob:a1"]]);
+    expect(setURL.mock.calls).toEqual([
+      ["blob:a1"],
+      ["blob:a2"],
+      ["blob:a3"],
+      ["blob:a4"],
+    ]);
   });
 
-  it("should ignore the result of an encode that is no longer requested", async () => {
+  it("should finish the running encode before starting the next one", async () => {
     const state: { value: BlobRequest } = {
       value: { source: createImage("a") },
     };
     const { receive, sync } = setup(state);
     state.value = { source: createImage("b") }; // while a is being encoded
     sync();
+    expect(await receive()).toBe(dataURL("a"));
     expect(await receive()).toBe(dataURL("b"));
     expect(await receive()).toBeUndefined();
 
     state.value = { source: createImage("c") };
     sync();
-    state.value = undefined;
+    state.value = undefined; // while c is being encoded
     sync();
     expect(await receive()).toBeUndefined();
+    expect(await receive()).toBeUndefined();
+  });
+
+  it("should keep uploading frames when the version changes on every sync", async () => {
+    const video = createImage("f1");
+    const state = { value: { source: video, version: 1 } };
+    const { receive, respond, setURL } = setup(state);
+    for (const frame of [2, 3, 4, 5]) {
+      video.name = `f${frame}`;
+      state.value = { source: video, version: frame }; // Next frame while encoding
+      expect(await receive()).toBe(dataURL(`f${frame - 1}`));
+      respond(`blob:f${frame - 1}`);
+    }
+    expect(setURL.mock.calls).toEqual([
+      ["blob:f1"],
+      ["blob:f2"],
+      ["blob:f3"],
+      ["blob:f4"],
+    ]);
   });
 
   it("should not retry when encoding failed", async () => {

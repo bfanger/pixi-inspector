@@ -15,11 +15,12 @@ export default function blobController(
   let active:
     | {
         request: { source: BlobSource; version?: number };
-        promise?: Promise<void>; // undefined when settled
         id?: string; // assigned when dataUrl is prepared
         dataUrl?: string; // send during sync
       }
     | undefined;
+  let busy = false; // serialize encoding & drawing.
+  let uploadedId: string | undefined; // latest upload sent to the panel
   let lastUrl: string | undefined;
   const revoke: string[] = [];
   let tick = true;
@@ -51,23 +52,19 @@ export default function blobController(
   return defineUI({
     component: "BlobURL",
     sync(patch) {
-      const next = getValue();
-      if (!isRequestEqual(next, active?.request)) {
-        active = next && {
-          request: { ...next },
-          promise: prepare(next).finally(() => {
-            if (isRequestEqual(next, active?.request)) {
-              active!.promise = undefined;
-            }
-          }),
-        };
-      }
-      if (active?.promise) {
-        // Changing the value makes the BlobURL component check again
+      if (busy) {
         tick = !tick;
         patch.value = tick;
+        return;
+      } else {
+        patch.value = tick;
+      }
+      const next = getValue();
+      if (!next) {
+        active = undefined; // Drop the result of an encode that is no longer requested
       }
       if (active?.id && active.dataUrl) {
+        uploadedId = active.id;
         patch.props = {
           upload: { id: active.id, dataUrl: active.dataUrl },
           revoke: revoke.splice(0),
@@ -76,10 +73,17 @@ export default function blobController(
       } else if (revoke.length > 0) {
         patch.props = { revoke: revoke.splice(0) };
       }
+      if (next && !isRequestEqual(next, active?.request)) {
+        busy = true;
+        active = { request: { ...next } };
+        prepare(next).finally(() => {
+          busy = false;
+        });
+      }
     },
     events: {
       setURL(id, src) {
-        if (id !== active?.id || !isRequestEqual(getValue(), active.request)) {
+        if (id !== uploadedId) {
           revoke.push(src);
           return 0;
         }

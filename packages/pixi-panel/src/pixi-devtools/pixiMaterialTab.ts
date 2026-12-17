@@ -1,10 +1,20 @@
 import type { Textures } from "phaser";
-import type { Texture, TextureSource } from "pixi.js";
+import type { Texture as Pixi8Texture } from "pixi.js";
 import ifController from "ui-protocol/src/controllers/ifController";
 import blobController, {
   type BlobSource,
 } from "ui-protocol/src/controllers/blobController";
 import defineUI from "ui-protocol/src/svelte/defineUI";
+
+type Emitter = {
+  on(event: string, fn: () => void): void;
+  off(event: string, fn: () => void): void;
+};
+type Pixi7Texture = {
+  baseTexture: Emitter & {
+    resource?: { source?: BlobSource };
+  };
+};
 
 type Meta = {
   id: string;
@@ -15,12 +25,14 @@ const metaMap = new WeakMap<BlobSource, Meta>();
 let autoId = 0;
 
 export default function pixiMaterialTab(textureRef: {
-  value: Texture | Textures.Texture | undefined;
+  value: Pixi8Texture | Pixi7Texture | Textures.Texture | undefined;
 }) {
   let image: BlobSource | undefined;
   let src: string | undefined;
-  /** The source of the current texture (Pixi only) */
-  let watched: TextureSource | undefined;
+
+  let watched: Emitter | undefined;
+  let cancelWatch: (() => void) | undefined;
+  const events = ["update", "resize", "loaded"];
 
   function onUpdate() {
     const meta = image && metaMap.get(image);
@@ -28,16 +40,15 @@ export default function pixiMaterialTab(textureRef: {
       meta.version += 1;
     }
   }
-
-  function listenForChanges(source: TextureSource | undefined) {
-    if (source === watched) {
-      return;
+  function listenForChanges(emitter: Emitter) {
+    for (const event of events) {
+      emitter.on(event, onUpdate);
     }
-    watched?.off("update", onUpdate);
-    watched?.off("resize", onUpdate);
-    watched = source;
-    watched?.on("update", onUpdate);
-    watched?.on("resize", onUpdate);
+    return () => {
+      for (const event of events) {
+        emitter.off(event, onUpdate);
+      }
+    };
   }
 
   return defineUI({
@@ -67,11 +78,29 @@ export default function pixiMaterialTab(textureRef: {
       ),
     ],
     sync() {
-      const source = textureRef.value?.source;
-      const next = Array.isArray(source)
-        ? source[0]?.image // Phaser
-        : source?.resource; // Pixi
-      listenForChanges(next && !Array.isArray(source) ? source : undefined);
+      const texture = textureRef.value;
+      let next: BlobSource | undefined;
+      let emitter: Emitter | undefined;
+      if (texture && "source" in texture) {
+        const source = texture.source;
+        if (Array.isArray(source)) {
+          next = source[0]?.image ?? undefined; // Phaser
+        } else {
+          next = source?.resource; // Pixi 8
+          emitter = source as Emitter;
+        }
+      } else if (texture && "baseTexture" in texture) {
+        next = texture.baseTexture?.resource?.source; // Pixi 7
+        emitter = texture.baseTexture;
+      }
+      if (!next) {
+        emitter = undefined;
+      }
+      if (emitter !== watched) {
+        cancelWatch?.();
+        watched = emitter;
+        cancelWatch = emitter && listenForChanges(emitter);
+      }
       if (next !== image) {
         image = next;
         src = undefined;
