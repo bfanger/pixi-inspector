@@ -41,12 +41,16 @@ evalListen(
             if (legacy.renderer() ?? legacy.root()) {
               return false; // no patch needed
             }
+            if (getUnpatchedExamples().length > 0) {
+              return "examples";
+            }
             if (win.PIXI?.[patched]) {
               return false; // already patched
             }
-            return !!win.PIXI; // show patch option when PIXI is available
+            // show patch option when PIXI is available
+            return win.PIXI ? "engine" : false;
           },
-          initPatchEngine,
+          initPatch,
           initLegacyUI,
         ),
       ],
@@ -347,8 +351,20 @@ function propertyTabs(): UIProtocolInit[] {
   ];
 }
 
-function initPatchEngine(): UIProtocolInit[] {
-  if (session.get("pixi:patchRenderer")) {
+const patches = {
+  engine: {
+    fn: patchRenderEngine,
+    message:
+      "Patching the render engine is available. This type of Devtools connection is less reliable",
+  },
+  examples: {
+    fn: patchPixiExamples,
+    message: "iframe sandbox is blocking the extension",
+  },
+};
+
+function initPatch(ref: { value: keyof typeof patches }): UIProtocolInit[] {
+  if (session.get(`pixi:patch:${ref.value}`)) {
     return [
       refreshController({
         interval: 250,
@@ -360,7 +376,7 @@ function initPatchEngine(): UIProtocolInit[] {
           },
         ],
         sync() {
-          patchRenderEngine();
+          patches[ref.value].fn();
         },
       }),
     ];
@@ -368,10 +384,7 @@ function initPatchEngine(): UIProtocolInit[] {
   return [
     {
       component: "Warning",
-      props: {
-        message:
-          '"Patch render engine" is available. This type of Devtools connection is less reliable',
-      },
+      props: { message: patches[ref.value].message },
     },
     {
       component: "Box",
@@ -379,11 +392,11 @@ function initPatchEngine(): UIProtocolInit[] {
       children: [
         {
           component: "Button",
-          props: { label: "Patch render engine" },
+          props: { label: "Apply patch" },
           events: {
             onclick() {
-              patchRenderEngine();
-              session.set("pixi:patchRenderer", true);
+              patches[ref.value].fn();
+              session.set(`pixi:patch:${ref.value}`, true);
               return Infinity;
             },
           },
@@ -457,4 +470,57 @@ function instructionsFallback(normal: () => UIProtocolInit[]) {
     ],
     normal,
   );
+}
+
+function getUnpatchedExamples() {
+  if (location.origin !== "https://pixijs.com") {
+    return [];
+  }
+  return document.querySelectorAll<HTMLIFrameElement>(
+    'iframe.px-ed-frame[sandbox]:not([data-pixi-devtools="patched"])',
+  );
+}
+
+/**
+ * Patch the iframe sandbox on https://pixijs.com examples site to allow the devtools to connect
+ */
+function patchPixiExamples() {
+  const descriptor = Object.getOwnPropertyDescriptor(
+    HTMLIFrameElement.prototype,
+    "srcdoc",
+  )!;
+  for (const iframe of getUnpatchedExamples()) {
+    iframe.dataset.pixiDevtools = "patched";
+    iframe.sandbox.add("allow-same-origin");
+    let current = descriptor.get!.call(iframe) as string;
+    Object.defineProperty(iframe, "srcdoc", {
+      configurable: true,
+      enumerable: true,
+      get(): string {
+        return current;
+      },
+      set(this: HTMLIFrameElement, html: string) {
+        if (
+          !html.includes("__PIXI_APP__") &&
+          /const%20app%20%3D%20new%20(PIXI\.)?Application\(/.test(html)
+        ) {
+          html = html.replace(
+            "document.body.appendChild(app.",
+            "globalThis.__PIXI_APP__%20%3D%20app%3Bdocument.body.appendChild(app.",
+          );
+        }
+        current = html;
+        if (this.src.startsWith("blob:")) {
+          URL.revokeObjectURL(this.src);
+        }
+        this.removeAttribute("srcdoc");
+        this.src = html
+          ? URL.createObjectURL(new Blob([html], { type: "text/html" }))
+          : "about:blank";
+      },
+    });
+    if (current) {
+      iframe.srcdoc = current;
+    }
+  }
 }

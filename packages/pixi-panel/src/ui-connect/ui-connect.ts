@@ -72,6 +72,12 @@ function detect() {
   if (win.PIXI) {
     return "patchable_pixi";
   }
+  if (
+    location.origin === "https://pixijs.com" &&
+    document.querySelector("iframe.px-ed-frame")
+  ) {
+    return "patchable_pixi_examples";
+  }
 
   return undefined;
 }
