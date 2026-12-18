@@ -214,23 +214,36 @@ export default function pixiTreeView(
 }
 
 function getLabel(node: UniversalNode, root: UniversalNode) {
+  let className = node.constructor.name;
+  if (className === "initialize" && win.Phaser) {
+    if ("type" in node && typeof node.type === "string") {
+      className = node.type;
+    } else {
+      for (const key in win.Phaser.GameObjects) {
+        if (node.constructor === win.Phaser.GameObjects[key]) {
+          className = key;
+          break;
+        }
+      }
+    }
+  }
   if ("label" in root) {
     if ("label" in node && node.label) {
       if (node.label === "Sprite") {
         return node.label;
       }
-      if (node.constructor.name) {
-        return `${node.constructor.name} "${node.label}"`;
+      if (className) {
+        return `${className} "${node.label}"`;
       }
       return `"${node.label}"`;
     }
   } else if ("name" in node && node.name) {
-    if (node.constructor.name) {
-      return `${node.constructor.name} "${node.name}"`;
+    if (className) {
+      return `${className} "${node.name}"`;
     }
     return `"${node.name}"`;
   }
-  return node.constructor.name ?? "anonymous";
+  return className || "anonymous";
 }
 
 function getNested(

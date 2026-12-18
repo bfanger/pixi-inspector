@@ -42,11 +42,11 @@ evalListen(
             if (getUnpatchedExamples().length > 0) {
               return "examples";
             }
-            if (win.PIXI?.[patched]) {
+            if (win.PIXI?.[patched] || win.Phaser?.[patched]) {
               return false; // already patched
             }
-            // show patch option when PIXI is available
-            return win.PIXI ? "engine" : false;
+            // show patch option when PIXI or Phaser is available
+            return win.PIXI || win.Phaser ? "engine" : false;
           },
           initPatch,
           initLegacyUI,
@@ -393,10 +393,35 @@ function initPatch(ref: { value: keyof typeof patches }): UIProtocolInit[] {
 function patchRenderEngine() {
   if (win.PIXI) {
     patchPixi(win.PIXI);
+  } else if (win.Phaser) {
+    patchPhaser(win.Phaser);
   } else {
     console.error("Patching failed");
   }
 }
+
+/**
+ * Expose the game as __PHASER_GAME__ when it updates its scenes.
+ * Game.step is bound when the loop starts, but it calls this.scene.update()
+ * every frame, so patching SceneManager also captures games that are already running.
+ */
+function patchPhaser(Phaser: any) {
+  if (Phaser[patched]) {
+    return;
+  }
+  const proto = Phaser.Scenes?.SceneManager?.prototype;
+  const update = proto?.update;
+  if (typeof update !== "function") {
+    console.error("Patching failed: SceneManager.update is not a function");
+    return;
+  }
+  Phaser[patched] = true;
+  proto.update = function pixiDevtoolsSceneUpdate(...args: any[]) {
+    win.__PHASER_GAME__ ??= this.game;
+    return update.apply(this, args) as unknown;
+  };
+}
+
 function patchPixi(PIXI: any) {
   if (PIXI[patched]) {
     return;

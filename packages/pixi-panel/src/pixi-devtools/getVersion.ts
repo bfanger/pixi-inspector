@@ -1,4 +1,4 @@
-let cache: Detected | undefined;
+let cache: VersionInfo | undefined;
 
 type VersionInfo = {
   engine?: string;
@@ -6,11 +6,13 @@ type VersionInfo = {
 };
 export default function getVersion(): VersionInfo {
   if (!cache) {
-    cache = detectEngine();
-    if (cache.engine) {
+    const detected = detectEngine();
+    cache = { engine: detected.engine };
+    let resolved = false;
+    if (detected.engine) {
       // Augment info with version info
       let version: string;
-      if (cache.engine === "phaser") {
+      if (detected.engine === "phaser") {
         version = getGlobal("Phaser")?.VERSION;
       } else {
         version = getGlobal("PIXI")?.VERSION;
@@ -18,41 +20,41 @@ export default function getVersion(): VersionInfo {
       const major = Number.parseInt(version, 10);
       if (major && !Number.isNaN(major)) {
         cache.major = major;
-        cache.resolved = true;
-      } else if (cache.engine === "phaser") {
-        cache.resolved = true;
-      } else if (cache.engine === "pixi") {
-        const renderer = cache.renderer as
+        resolved = true;
+      } else if (detected.engine === "phaser") {
+        resolved = true;
+      } else if (detected.engine === "pixi") {
+        const renderer = detected.renderer as
           | { lastObjectRendered?: unknown; _lastObjectRendered?: unknown }
           | undefined;
-        cache.stage ??=
+        detected.stage ??=
           renderer?.lastObjectRendered ?? renderer?._lastObjectRendered;
-        if (cache.stage) {
-          cache.resolved = true;
+        if (detected.stage) {
+          resolved = true;
         }
-        const stage = cache.stage as
+        const stage = detected.stage as
           { getLocalBounds?: () => object } | undefined;
         if (typeof stage?.getLocalBounds === "function") {
           cache.major = "containsPoint" in stage.getLocalBounds() ? 8 : 7;
         }
       }
     }
-    if (!cache.resolved) {
+    if (resolved) {
+      setTimeout(() => {
+        cache = undefined;
+      }, 5_000);
+    } else {
       // retry next sync
       queueMicrotask(() => {
         cache = undefined;
       });
-    } else {
-      setTimeout(() => {
-        cache = undefined;
-      }, 5_000);
     }
   }
   return cache;
 }
 
-type Detected = VersionInfo & {
-  resolved?: true;
+type Detected = {
+  engine?: string;
   stage?: unknown;
   renderer?: unknown;
 };
