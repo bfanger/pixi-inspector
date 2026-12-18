@@ -303,7 +303,7 @@ function propertyTabs(): UIProtocolInit[] {
       children: [
         {
           component: "Box",
-          props: { padding: 8, gap: 1 },
+          props: { padding: 8, gap: 1, grow: 1 },
           children: [
             ifController(
               () => activeTab,
