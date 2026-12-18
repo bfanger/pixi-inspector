@@ -14,8 +14,7 @@
 <vdom.Component {...vdom.props} />
 
 {#snippet snippet(nodes: VDOM[])}
-  <!-- eslint-disable-next-line svelte/require-each-key -->
-  {#each nodes as node}
+  {#each nodes as node (node)}
     <node.Component {...node.props} />
   {/each}
 {/snippet}

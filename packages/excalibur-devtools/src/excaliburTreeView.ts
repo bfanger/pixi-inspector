@@ -20,6 +20,7 @@ export default function excaliburTreeView(rootRef: { value: Scene }) {
     treeViewController<OutlinerNode>({
       buffer: 3,
       rootRef,
+      getInitialExpanded: (_node, parents) => parents.length <= 1, // only the first level
       getNestedKey: (node, index) => getChildren(node)[index],
       getNestedCount: (node) => getChildren(node).length,
       syncProps(node, props) {

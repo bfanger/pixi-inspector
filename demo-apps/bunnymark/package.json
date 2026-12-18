@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev --port 8081",
+    "dev": "vite dev --port 3000",
     "test": "vitest run"
   },
   "devDependencies": {

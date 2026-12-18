@@ -9,6 +9,7 @@
     setExpanded?: (expanded: boolean) => void;
     active?: boolean;
     muted?: boolean;
+    match?: boolean;
     autofocus?: boolean;
     onclick?: () => void;
     ondblclick?: () => void;
@@ -25,6 +26,7 @@
     setExpanded,
     active,
     muted,
+    match,
     autofocus,
     onclick,
     ondblclick,
@@ -59,6 +61,7 @@
   class="treeview-row"
   class:active
   class:muted
+  class:match
   style:--indent={indent}
   tabindex="0"
   onclick={() => onclick?.()}
@@ -115,6 +118,14 @@
 
       &:hover {
         background-color: #4772b3;
+      }
+    }
+
+    &.match {
+      background-color: #2f552f;
+
+      &:focus {
+        background-color: #336659;
       }
     }
 

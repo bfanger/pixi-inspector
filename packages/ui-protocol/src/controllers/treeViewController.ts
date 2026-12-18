@@ -12,6 +12,7 @@ type Options<T extends WeakKey> = {
   getNestedCount: (key: T) => number;
   getNestedKey: (key: T, index: number) => T;
   getIndex: (parent: T, key: T) => number;
+  getInitialExpanded?: (key: T, parents: T[]) => boolean;
   syncProps: (key: T, props: TreeViewRowProps, parents: T[]) => void;
   activate?: (key: T) => number | undefined;
   ondblclick?: (key: T) => number | undefined;
@@ -31,6 +32,7 @@ export default function treeViewController<T extends WeakKey>(
     getNestedCount,
     getNestedKey,
     getIndex,
+    getInitialExpanded = () => true,
     syncProps,
     jumpToRef: jumpToRefProp,
     focusRef: focusRefProp,
@@ -52,7 +54,7 @@ export default function treeViewController<T extends WeakKey>(
   /**
    * Returns:
    * - undefined: when there is nothing to expand
-   * - false: when the node is explicitly collapsed, or when the node is not at the first depth level
+   * - false: when the node is explicitly collapsed, or not expanded by default
    * - number: The number of nested nodes (1 or more) when the auto or explicitly expanded
    */
   function getExpanded(key: T, parents: T[]) {
@@ -62,7 +64,7 @@ export default function treeViewController<T extends WeakKey>(
     }
     let toggled = expanded.get(key);
     if (toggled === undefined) {
-      toggled = parents.length <= 1; // auto expand the first level
+      toggled = getInitialExpanded(key, parents);
     }
     return toggled && count;
   }

@@ -1,6 +1,5 @@
 import type { NodeProperties, PixiDevtools } from "../types";
 import pixiDevtools from "./pixiDevtools";
-import pixiDevtoolsOutline from "./pixiDevtoolsOutline";
 import pixiDevtoolsSelection from "./pixiDevtoolsSelection";
 import pixiDevtoolsProperties from "./pixiDevtoolsProperties";
 import pixiDevtoolsViewport from "./pixiDevtoolsViewport";
@@ -20,8 +19,6 @@ import pixiMaterialTab from "./pixiMaterialTab";
 
 const legacy = pixiDevtools() as PixiDevtools;
 legacy.selection = pixiDevtoolsSelection();
-const outline = pixiDevtoolsOutline(legacy);
-legacy.outline = outline;
 const properties = pixiDevtoolsProperties(legacy);
 legacy.properties = properties;
 legacy.viewport = pixiDevtoolsViewport(legacy);
@@ -87,19 +84,7 @@ export function initLegacyUI(): UIProtocolInit[] {
               {
                 component: "SplitPanel",
                 props: { minWidth: 200, minHeight: 80, size: 2 },
-                children: [
-                  refreshController({
-                    depth: 1,
-                    interval: 1_000,
-                    sync(patch) {
-                      patch.props = {
-                        depth: 1,
-                        interval: outline.query.length === 0 ? 1_000 : 5_000,
-                      };
-                    },
-                  }),
-                  initSceneGraph(),
-                ],
+                children: initSceneGraph(),
               },
               {
                 component: "SplitPanel",
@@ -119,77 +104,63 @@ export function initLegacyUI(): UIProtocolInit[] {
   ];
 }
 
-function initSceneGraph(): UIProtocolInit {
-  let previous$pixi: any = undefined;
-  return defineUI({
-    component: "PixiSceneGraph",
-    sync(patch) {
-      if (previous$pixi !== win.$pixi) {
-        if (win.$pixi) {
-          outline.expandParentsFor(win.$pixi);
-        }
-        previous$pixi = win.$pixi;
-      }
-      if (outline.query) {
-        patch.value = outline.tree();
-      } else {
-        patch.value = false;
-      }
-    },
-    events: {
-      onexpand: (path) => outline.expand(path),
-      oncollapse: (path) => outline.collapse(path),
-      onactivate: (path) => {
-        outline.activate(path);
-        return 3;
+function initSceneGraph(): UIProtocolInit[] {
+  const queryRef = { value: "" };
+  let previous$pixi: any = win.$pixi;
+  return [
+    refreshController({
+      depth: 1,
+      interval: 1_000,
+      sync(patch) {
+        patch.props = {
+          depth: 1,
+          interval: queryRef.value.length === 0 ? 1_000 : 5_000,
+        };
       },
-      onselectable: (path) => outline.selectable(path),
-      onunselectable: (path) => outline.unselectable(path),
-      onshow: (path) => {
-        outline.show(path);
-        return 3;
-      },
-      onhide: (path) => {
-        outline.hide(path);
-        return 3;
-      },
-      onlog: (path) => outline.log(path),
-      onmouseenter: (path) => outline.highlight(path),
-      onmouseleave: () => outline.highlight([]),
-    },
-    slots: {
-      search: [
-        {
-          component: "SearchInput",
-          props: { placeholder: "Search" },
-          getValue: () => outline.query,
-          events: {
-            setValue: [
-              (value) => {
-                outline.query = value;
-                return 2;
+    }),
+    {
+      component: "Region",
+      slots: {
+        toolbar: [
+          {
+            component: "Box",
+            props: { padding: 8 },
+            children: [
+              {
+                component: "SearchInput",
+                props: { placeholder: "Search" },
+                getValue: () => queryRef.value,
+                events: {
+                  setValue: [
+                    (value) => {
+                      queryRef.value = value;
+                      return 3;
+                    },
+                    { debounce: 300 },
+                  ],
+                  onclear() {
+                    queryRef.value = "";
+                    return 3;
+                  },
+                },
               },
-              { debounce: 300 },
+              refreshController({
+                interval: 100,
+                refresh() {
+                  if (previous$pixi !== win.$pixi) {
+                    previous$pixi = win.$pixi;
+                    return 4;
+                  }
+                  return 0;
+                },
+              }),
             ],
-            onclear() {
-              outline.query = "";
-              return 2;
-            },
           },
-        },
-        refreshController({
-          interval: 100,
-          refresh() {
-            if (previous$pixi !== win.$pixi) {
-              return 3;
-            }
-            return 0;
-          },
-        }),
-      ],
-      tree: [pixiTreeView(legacy)],
+        ],
+        children: [pixiTreeView(legacy, queryRef)],
+      },
     },
-  });
+  ];
 }
 
 function propertyTabs(): UIProtocolInit[] {
