@@ -51,7 +51,6 @@ function enginePanel(engine: Engine) {
           children: [
             {
               component: "ColorInput",
-              props: { label: "Background" },
               getValue: () => engine.backgroundColor.toHex(),
               setValue: (hex) => {
                 engine.backgroundColor = Color.fromHex(hex);

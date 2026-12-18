@@ -8,8 +8,10 @@
   type Props = {
     value: string;
     setValue?: (value: string) => void;
+    /** Auto-hide the alpha slider */
+    opaque?: boolean;
   };
-  let { value, setValue }: Props = $props();
+  let { value, setValue, opaque = false }: Props = $props();
   let [r, g, b] = $derived(hexToRgb(value));
   let pickerVisible = $state(false);
 
@@ -62,6 +64,7 @@
   <ColorPicker
     bind:value
     {setValue}
+    {opaque}
     {location}
     {variant}
     onclose={() => {

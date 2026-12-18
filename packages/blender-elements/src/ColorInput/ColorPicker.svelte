@@ -15,11 +15,13 @@
     setValue?: (value: string) => void;
     variant: ColorPickerVariant;
     location: "top" | "bottom" | "overlap";
+    opaque?: boolean;
     onclose: () => void;
   };
   let {
     value = $bindable(),
     setValue,
+    opaque = false,
     variant,
     location,
     onclose,
@@ -33,6 +35,9 @@
   let s = $state(initial[1]);
   let v = $state(initial[2]);
   let [r, g, b, a] = $derived(hexToRgb(value));
+  let alphaVisible = $derived(
+    !opaque || (initial[3] !== undefined && initial[3] < 255),
+  );
 
   let mode = $state<"rgb" | "hsv">("hsv");
 
@@ -190,7 +195,7 @@
             label="Blue"
             from={0}
             till={1}
-            rounded="none"
+            rounded={alphaVisible ? "none" : "bottom"}
             value={b / 255}
             setValue={(blue) => setValueRGB(r, g, blue * 255)}
           />
@@ -215,19 +220,21 @@
             from={0}
             till={1}
             label="Brightness"
-            rounded="none"
+            rounded={alphaVisible ? "none" : "bottom"}
             value={v / 100}
             setValue={(lightness) => setValueHSV(h, s, lightness * 100, a)}
           />
         {/if}
-        <RangeInput
-          from={0}
-          till={1}
-          label="Alpha"
-          rounded="bottom"
-          value={a === undefined ? 1 : a / 255}
-          setValue={(alpha) => setAlpha(alpha ? alpha * 255 : alpha)}
-        />
+        {#if alphaVisible}
+          <RangeInput
+            from={0}
+            till={1}
+            label="Alpha"
+            rounded="bottom"
+            value={a === undefined ? 1 : a / 255}
+            setValue={(alpha) => setAlpha(alpha ? alpha * 255 : alpha)}
+          />
+        {/if}
       </div>
       <div>
         <Property label="Hex">

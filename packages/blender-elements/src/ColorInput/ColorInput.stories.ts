@@ -15,8 +15,11 @@ const meta: Meta<typeof ColorInput> = {
 
 export default meta;
 
+const opaque = faker.datatype.boolean();
+
 export const Random: StoryObj = {
   args: {
-    value: `#${faker.number.int({ min: 0, max: 16777215 }).toString(16).padStart(6, "0")}${faker.datatype.boolean() ? "" : faker.number.int(255).toString(16).padStart(2, "0")}`,
+    value: `#${faker.number.int({ min: 0, max: 16777215 }).toString(16).padStart(6, "0")}${opaque ? "" : faker.number.int(255).toString(16).padStart(2, "0")}`,
+    opaque,
   },
 };
