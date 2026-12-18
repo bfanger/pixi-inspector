@@ -1,5 +1,6 @@
 import type { PointData } from "pixi.js";
 import type { PixiDevtools, UniversalNode } from "../types";
+import getVersion from "./getVersion";
 
 export default function pixiDevtoolsViewport(devtools: PixiDevtools) {
   function findNodesAt(
@@ -62,7 +63,7 @@ export default function pixiDevtoolsViewport(devtools: PixiDevtools) {
       return undefined;
     },
     renderScale(): PointData | undefined {
-      if (devtools.inVersionRange(8)) {
+      if (getVersion().engine === "pixi" && (getVersion().major ?? 0) >= 8) {
         return { x: 1, y: 1 };
       }
       return this.inputScale();

@@ -4,6 +4,7 @@ import type { PixiDevtools, UniversalNode } from "../types";
 
 import defineElements from "blender-elements/src/gizmos/defineElements";
 import pixiDevtoolsGizmos from "./pixiDevtoolsGizmos";
+import getVersion from "./getVersion";
 
 defineElements();
 
@@ -169,7 +170,7 @@ export default function pixiDevtoolsOverlay(devtools: PixiDevtools) {
     overlayEl.appendChild(gizmos);
 
     const updateGizmos =
-      devtools.version() === 8
+      getVersion().engine === "pixi" && getVersion().major === 8
         ? pixiDevtoolsGizmos(
             gizmos,
             () => devtools.selection.active() as Sprite,

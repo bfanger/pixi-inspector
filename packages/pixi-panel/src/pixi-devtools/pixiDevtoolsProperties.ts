@@ -5,6 +5,7 @@ import type {
   PropertyTab,
   UniversalNode,
 } from "../types";
+import getVersion from "./getVersion";
 
 type PropertyMapping<T = any> = {
   key: keyof NodeProperties;
@@ -138,7 +139,7 @@ export default function pixiDevtoolsProperties(devtools: PixiDevtools) {
           set: (value) => typedNode.setOrigin(typedNode.originX, value),
         });
       }
-      if (devtools.isPixi(node as UniversalNode)) {
+      if (getVersion().engine === "pixi") {
         const container = node as Container;
         if (typeof container.eventMode === "string") {
           objectDefs.push(...directProp(node, "eventMode", "string"));
@@ -159,7 +160,7 @@ export default function pixiDevtoolsProperties(devtools: PixiDevtools) {
       const textDefs: PropertyMapping[] = [];
 
       textDefs.push(...directProp(node, "text", "string"));
-      if (devtools.isPixi(node as UniversalNode)) {
+      if (getVersion().engine === "pixi") {
         // Only for Pixi, updating style in Phaser has no effect
         textDefs.push(...nestedProp(node, "style", "align", "string"));
         textDefs.push(...nestedProp(node, "style", "breakWords", "boolean"));

@@ -16,6 +16,7 @@ import { session } from "./storage";
 import pixiTreeView from "./pixiTreeView";
 import pixiToolbar from "./pixiToolbar";
 import pixiMaterialTab from "./pixiMaterialTab";
+import getVersion from "./getVersion";
 
 const legacy = pixiDevtools() as PixiDevtools;
 legacy.selection = pixiDevtoolsSelection();
@@ -64,7 +65,11 @@ export function initLegacyUI(): UIProtocolInit[] {
       component: "Region",
       props: { align: "end" },
       slots: {
-        toolbar: [pixiToolbar(() => legacy.version() === 8)],
+        toolbar: [
+          pixiToolbar(() => {
+            return getVersion().engine === "pixi" && getVersion().major === 8;
+          }),
+        ],
         children: [
           {
             component: "SplitPanels",

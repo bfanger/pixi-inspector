@@ -4,9 +4,6 @@ import type { UniversalNode } from "../types";
 
 export default function pixiDevtools() {
   const win = window as any;
-  let detectedVersion: 8 | undefined | null = null;
-
-  let mode: "PIXI" | "PHASER" | undefined;
 
   function getGlobal<T>(varname: string): T | undefined {
     return win[varname] as T;
@@ -81,17 +78,14 @@ export default function pixiDevtools() {
       }
       const app = this.app();
       if (app) {
-        mode = "PIXI";
         return app.renderer;
       }
       const game = getGlobal<Game>("__PHASER_GAME__");
       if (game) {
-        mode = "PHASER";
         return game;
       }
       const gameDebug = getGlobal<Game>("PHASER_GAME");
       if (gameDebug) {
-        mode = "PHASER";
         return gameDebug;
       }
       const patched = getGlobal("__PATCHED_RENDERER__");
@@ -162,47 +156,6 @@ export default function pixiDevtools() {
         return container;
       }
       return undefined;
-    },
-    isPixi(node: UniversalNode) {
-      if (mode === "PIXI") {
-        return true;
-      }
-      if ("parent" in node) {
-        return true;
-      }
-      return false;
-    },
-    version() {
-      if (detectedVersion !== null) {
-        return detectedVersion;
-      }
-      const root = this.root();
-      if (root) {
-        detectedVersion = undefined;
-        if ("getLocalBounds" in root) {
-          const bounds = root.getLocalBounds();
-          if ("containsPoint" in bounds) {
-            detectedVersion = 8;
-          }
-        }
-      }
-      return detectedVersion ?? undefined;
-    },
-    /**
-     * inVersionRange(8, 9) // true if the Pixi.js version is 8 or higher but lower than 9
-     */
-    inVersionRange(start: number, stop?: number) {
-      const version = this.version();
-      if (version === undefined || version === null) {
-        return false;
-      }
-      if (version < start) {
-        return false;
-      }
-      if (stop === undefined || version < stop) {
-        return true;
-      }
-      return false;
     },
   };
 }
