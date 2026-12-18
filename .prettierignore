@@ -2,7 +2,9 @@
 /browser-extensions/firefox-extension/build
 /browser-extensions/firefox-extension/profile
 /demo-apps/excalibur/res/tileset.tsx
-/demo-apps/excalibur/dist
+/**/dist
+/**/test-results
+/**/playwright-report
 /pnpm-lock.yaml
 /.pnpm-store
 /.svelte-check

@@ -2,14 +2,23 @@
   "name": "pixi-demo",
   "license": "MIT",
   "scripts": {
-    "dev": "vite dev --host"
-  },
-  "dependencies": {
-    "pixi.js": "^8.23.0"
+    "dev": "vite dev --host",
+    "test": "playwright test",
+    "test:update": "playwright test --update-snapshots"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "pixi-panel": "workspace:*",
     "ui-protocol": "workspace:*",
     "vite": "^8.4.3"
+  },
+  "dependencies": {
+    "pixi.js": "^8.23.0",
+    "pixi.js-v2": "npm:pixi.js@^2.2.9",
+    "pixi.js-v3": "npm:pixi.js@^3.0.11",
+    "pixi.js-v4": "npm:pixi.js@^4.8.9",
+    "pixi.js-v5": "npm:pixi.js@^5.3.12",
+    "pixi.js-v6": "npm:pixi.js@^6.5.10",
+    "pixi.js-v7": "npm:pixi.js@^7.4.3"
   }
 }
