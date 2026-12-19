@@ -55,11 +55,11 @@ export function lookupParent<T extends TreeNode>(
  * Apply the patch to the tree, updating the tree in place.
  */
 export function applyPatch(tree: TreeDisplayNode, patch: TreePatchDto) {
-  for (const { path, values: props } of patch.props) {
+  for (const { path, values } of patch.mergeProps) {
     const node = lookupNode(tree, path);
-    node.setProps(props);
+    node.setProps(Object.fromEntries(values));
   }
-  for (const { path, values } of patch.prop) {
+  for (const { path, values } of patch.replaceProps) {
     const node = lookupNode(tree, path);
     for (const [prop, value] of values) {
       node.setProp(prop, value);
@@ -241,18 +241,16 @@ export function syncNode(
   };
   try {
     node.sync?.(partial);
-    if (partial.props !== partialProps) {
-      patch.props.push({ path, values: partial.props });
-    } else {
-      const values = Object.entries(partialProps);
-      if (values.length > 0) {
-        patch.prop.push({
-          path,
-          values: values.map(([prop, value]) =>
-            value === undefined ? [prop] : [prop, value],
-          ),
-        });
-      }
+    const replaced = partial.props !== partialProps;
+    const entries = Object.entries(partial.props);
+    if (replaced || entries.length > 0) {
+      (replaced ? patch.mergeProps : patch.replaceProps).push({
+        path,
+        // An undefined value is sent as [prop], JSON would convert it to null
+        values: entries.map(([prop, value]) =>
+          value === undefined ? [prop] : [prop, value],
+        ),
+      });
     }
   } catch (err) {
     console.warn(err);
@@ -447,8 +445,8 @@ function createInit(
 
 function createPatch(): TreePatchDto {
   return {
-    props: [],
-    prop: [],
+    mergeProps: [],
+    replaceProps: [],
     value: [],
     replacements: [],
     appends: [],

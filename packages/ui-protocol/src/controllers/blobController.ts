@@ -65,13 +65,11 @@ export default function blobController(
       }
       if (active?.id && active.dataUrl) {
         uploadedId = active.id;
-        patch.props = {
-          upload: { id: active.id, dataUrl: active.dataUrl },
-          revoke: revoke.splice(0),
-        };
+        patch.props.upload = { id: active.id, dataUrl: active.dataUrl };
+        patch.props.revoke = revoke.splice(0);
         active.dataUrl = undefined;
       } else if (revoke.length > 0) {
-        patch.props = { revoke: revoke.splice(0) };
+        patch.props.revoke = revoke.splice(0);
       }
       if (next && !isRequestEqual(next, active?.request)) {
         busy = true;

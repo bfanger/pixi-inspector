@@ -8,8 +8,8 @@ describe("applyPatch()", () => {
   it("should append", () => {
     applyPatch(displayTree, {
       value: [],
-      props: [],
-      prop: [],
+      mergeProps: [],
+      replaceProps: [],
       replacements: [],
       truncates: [],
       appends: [
@@ -69,8 +69,8 @@ describe("applyPatch()", () => {
   it("should replace and nested append", () => {
     applyPatch(displayTree, {
       value: [],
-      props: [],
-      prop: [],
+      mergeProps: [],
+      replaceProps: [],
       replacements: [
         {
           path: [{ slot: "children", index: 0 }],
@@ -218,8 +218,10 @@ describe("applyPatch()", () => {
   });
   it("should update props & data and truncate", () => {
     applyPatch(displayTree, {
-      props: [{ path: [{ slot: "children", index: 0 }], values: { step: 10 } }],
-      prop: [],
+      mergeProps: [
+        { path: [{ slot: "children", index: 0 }], values: [["step", 10]] },
+      ],
+      replaceProps: [],
       value: [{ path: [{ slot: "children", index: 0 }], value: 50 }],
       replacements: [],
       appends: [],
@@ -268,8 +270,8 @@ describe("applyPatch()", () => {
   });
   it("should truncate with null should remove the slot", () => {
     applyPatch(displayTree, {
-      props: [],
-      prop: [],
+      mergeProps: [],
+      replaceProps: [],
       value: [],
       replacements: [],
       appends: [],
@@ -283,8 +285,8 @@ describe("applyPatch()", () => {
     // Appending should create a new slot.
     applyPatch(displayTree, {
       value: [],
-      props: [],
-      prop: [],
+      mergeProps: [],
+      replaceProps: [],
       replacements: [],
       truncates: [],
       appends: [
@@ -307,8 +309,8 @@ describe("applyPatch()", () => {
     const tree = createTestDisplayTree();
     tree.setProps({ label: "a", step: 1 });
     applyPatch(tree, {
-      props: [],
-      prop: [
+      mergeProps: [],
+      replaceProps: [
         {
           path: [],
           values: [

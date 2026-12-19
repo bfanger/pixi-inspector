@@ -125,16 +125,9 @@ export type TreePatchValueDto = {
   value: TreeValue;
 };
 /**
- * Patch all props for updating an existing tree node
+ * Patch props of an existing tree node
  */
-type TreePatchPropsDto = {
-  path: TreePath;
-  values: TreeObjectValue;
-};
-/**
- * Patch subset of props in an existing tree node
- */
-type TreePatchPartialPropDto = {
+type TreePatchPropDto = {
   path: TreePath;
   values: [prop: string, value?: TreeValue][];
 };
@@ -158,8 +151,8 @@ export type TreePatch = {
   truncate: Record<string, number | null>;
 };
 export type TreePatchDto = {
-  props: TreePatchPropsDto[];
-  prop: TreePatchPartialPropDto[];
+  mergeProps: TreePatchPropDto[];
+  replaceProps: TreePatchPropDto[];
   value: TreePatchValueDto[];
   replacements: TreePatchInitDto[];
   appends: TreePatchInitDto[];

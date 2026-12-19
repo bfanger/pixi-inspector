@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import blobController from "../src/controllers/blobController";
 import rootController from "../src/controllers/rootController";
 import { applyEvent, applyPatch, applyValues, syncTree } from "../src/tree-fns";
-import type { TreeValue } from "../src/types";
+import type { TreePatchDto, TreeValue } from "../src/types";
 import createTestDisplayTree from "./createTestDisplayTree";
 
 type BlobRequest = ReturnType<Parameters<typeof blobController>[0]>;
@@ -28,6 +28,15 @@ class TestCanvas {
   convertToBlob({ type }: { type: string }) {
     return Promise.resolve(new Blob([this.image!.name], { type }));
   }
+}
+
+/** The props that were sent in the patch */
+function sentProps(patch: TreePatchDto) {
+  const props: Record<string, TreeValue> = {};
+  for (const [prop, value] of patch.replaceProps[0]?.values ?? []) {
+    props[prop] = value;
+  }
+  return props;
 }
 
 function setup(state: { value: BlobRequest }, depth = 1) {
@@ -67,7 +76,7 @@ function setup(state: { value: BlobRequest }, depth = 1) {
   /** Wait for the encoding and return the data url that was sent */
   async function receive() {
     await new Promise((resolve) => setTimeout(resolve, 20));
-    const upload = sync().props[0]?.values.upload as
+    const upload = sentProps(sync()).upload as
       { id: string; dataUrl: string } | undefined;
     if (upload) {
       ids.push(upload.id);
@@ -116,7 +125,8 @@ describe("blobController", () => {
       revoke: [],
     });
     const patch = sync();
-    expect(patch.props).toEqual([]);
+    expect(patch.mergeProps).toEqual([]);
+    expect(patch.replaceProps).toEqual([]);
     expect(patch.value.map(({ value }) => value)).toEqual([true]); // Resent, but no longer toggling
     expect(setURL).not.toHaveBeenCalled();
   });
@@ -129,12 +139,13 @@ describe("blobController", () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     const patch = check();
     expect(patch.value.map(({ value }) => value)).toEqual([true]);
-    expect(patch.props[0]?.values.upload).toEqual({
+    expect(sentProps(patch).upload).toEqual({
       id: expect.any(String),
       dataUrl: dataURL("a"),
     });
     const next = sync();
-    expect(next.props).toEqual([]);
+    expect(next.mergeProps).toEqual([]);
+    expect(next.replaceProps).toEqual([]);
     expect(next.value.map(({ value }) => value)).toEqual([true]);
   });
 

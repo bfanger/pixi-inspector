@@ -22,6 +22,7 @@ export default function virtualListController<T>(options: {
 
   return defineUI({
     component: "VirtualList",
+    props: { ...props, total: 0 }, // total is set by the initial sync
     slots: {},
     events: {
       render: [
@@ -84,7 +85,8 @@ export default function virtualListController<T>(options: {
       });
       if (slice.total !== total || jumpToRef?.index !== undefined) {
         total = slice.total;
-        patch.props = { ...props, jumpTo: jumpToRef?.index, total };
+        patch.props.jumpTo = jumpToRef?.index;
+        patch.props.total = total;
         if (jumpToRef) {
           jumpToRef.index = undefined;
         }

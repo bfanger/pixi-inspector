@@ -117,10 +117,7 @@ function initSceneGraph(): UIProtocolInit[] {
       depth: 1,
       interval: 1_000,
       sync(patch) {
-        patch.props = {
-          depth: 1,
-          interval: queryRef.value.length === 0 ? 1_000 : 5_000,
-        };
+        patch.props.interval = queryRef.value.length === 0 ? 1_000 : 5_000;
       },
     }),
     {

@@ -20,7 +20,7 @@ export default function errorBoundaryController(child: () => UIProtocolInit) {
         remove = false;
       } else if (restored) {
         patch.appends.push(child());
-        patch.props = { restored };
+        patch.props.restored = restored;
         restored = 0;
       }
     },

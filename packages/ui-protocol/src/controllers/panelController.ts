@@ -34,10 +34,10 @@ export default function panelController(
     sync(patch) {
       if (content && this.slots!.children.length === 0) {
         patch.appends.push(child());
-        patch.props = { ...initialProps, expanded, content: true };
+        patch.props.content = true;
       } else if (!content && this.slots!.children.length !== 0) {
         patch.truncate.children = 0;
-        patch.props = { ...initialProps, expanded, content: false };
+        patch.props.content = false;
       }
     },
   });

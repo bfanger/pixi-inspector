@@ -67,8 +67,8 @@ describe("syncTree()", () => {
           },
         ],
         "errors": [],
-        "prop": [],
-        "props": [],
+        "mergeProps": [],
+        "replaceProps": [],
         "replacements": [],
         "truncates": [],
         "value": [],
@@ -82,8 +82,8 @@ describe("syncTree()", () => {
         {
           "appends": [],
           "errors": [],
-          "prop": [],
-          "props": [],
+          "mergeProps": [],
+          "replaceProps": [],
           "replacements": [],
           "truncates": [],
           "value": [
@@ -114,8 +114,8 @@ describe("syncTree()", () => {
         {
           "appends": [],
           "errors": [],
-          "prop": [],
-          "props": [],
+          "mergeProps": [],
+          "replaceProps": [],
           "replacements": [],
           "truncates": [],
           "value": [
@@ -149,8 +149,8 @@ describe("syncTree()", () => {
         {
           "appends": [],
           "errors": [],
-          "prop": [],
-          "props": [],
+          "mergeProps": [],
+          "replaceProps": [],
           "replacements": [
             {
               "component": "Button",
@@ -191,8 +191,8 @@ describe("syncTree()", () => {
         {
           "appends": [],
           "errors": [],
-          "prop": [],
-          "props": [],
+          "mergeProps": [],
+          "replaceProps": [],
           "replacements": [],
           "truncates": [
             {
@@ -312,8 +312,8 @@ describe("syncTree()", () => {
           },
         ],
         "errors": [],
-        "prop": [],
-        "props": [],
+        "mergeProps": [],
+        "replaceProps": [],
         "replacements": [],
         "truncates": [],
         "value": [],
@@ -378,8 +378,8 @@ describe("syncTree()", () => {
           },
         ],
         "errors": [],
-        "prop": [],
-        "props": [],
+        "mergeProps": [],
+        "replaceProps": [],
         "replacements": [],
         "truncates": [],
         "value": [],
@@ -444,8 +444,8 @@ describe("syncTree()", () => {
           },
         ],
         "errors": [],
-        "prop": [],
-        "props": [],
+        "mergeProps": [],
+        "replaceProps": [],
         "replacements": [],
         "truncates": [],
         "value": [],
@@ -460,8 +460,10 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.props).toEqual([]);
-    expect(patch.prop).toEqual([{ path: [], values: [["label", "partial"]] }]);
+    expect(patch.mergeProps).toEqual([]);
+    expect(patch.replaceProps).toEqual([
+      { path: [], values: [["label", "partial"]] },
+    ]);
   });
 
   it("should send a replaced patch.props as props", () => {
@@ -471,15 +473,29 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.props).toEqual([{ path: [], values: { label: "full" } }]);
-    expect(patch.prop).toEqual([]);
+    expect(patch.mergeProps).toEqual([
+      { path: [], values: [["label", "full"]] },
+    ]);
+    expect(patch.replaceProps).toEqual([]);
+  });
+
+  it("should send an undefined value in replaced patch.props without a value", () => {
+    const tree: TreeControllerNode = {
+      sync(patch) {
+        patch.props = { label: "full", hint: undefined };
+      },
+    };
+    const patch = syncTree(tree, [], applyValues(tree, []));
+    expect(patch.mergeProps).toEqual([
+      { path: [], values: [["label", "full"], ["hint"]] },
+    ]);
   });
 
   it("should not send untouched patch.props", () => {
     const tree: TreeControllerNode = { sync() {} };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.props).toEqual([]);
-    expect(patch.prop).toEqual([]);
+    expect(patch.mergeProps).toEqual([]);
+    expect(patch.replaceProps).toEqual([]);
   });
 
   it("should send a prop set to undefined without a value", () => {
@@ -489,8 +505,10 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.prop).toEqual([{ path: [], values: [["label"]] }]);
-    expect(JSON.parse(JSON.stringify(patch.prop))).toEqual(patch.prop);
+    expect(patch.replaceProps).toEqual([{ path: [], values: [["label"]] }]);
+    expect(JSON.parse(JSON.stringify(patch.replaceProps))).toEqual(
+      patch.replaceProps,
+    );
   });
 
   it("should not send props when sync throws", () => {
@@ -501,8 +519,8 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.props).toEqual([]);
-    expect(patch.prop).toEqual([]);
+    expect(patch.mergeProps).toEqual([]);
+    expect(patch.replaceProps).toEqual([]);
     expect(patch.errors).toEqual([{ path: [], message: "sync failed: boom" }]);
   });
 
