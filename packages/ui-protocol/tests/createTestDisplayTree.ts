@@ -1,17 +1,23 @@
-import type { TreeDisplayNode, TreePatchInitDto } from "../src/types";
+import type {
+  TreeDisplayNode,
+  TreeObjectValue,
+  TreePatchInitDto,
+} from "../src/types";
 
 /**
  * Instead of updating a visual component, update the values inside the test property
  */
 type TestNode = TreeDisplayNode & {
-  test: Omit<TreePatchInitDto, "slots" | "path">;
+  test: Omit<TreePatchInitDto, "slots" | "path" | "props"> & {
+    props: TreeObjectValue;
+  };
   slots?: Record<string, TestNode[]>;
 };
 export default function createTestDisplayTree() {
   return createTestDisplayNode({
     path: [],
     component: "Fragment",
-    props: {},
+    props: [],
     value: null,
     slots: { children: [] },
   });
@@ -20,11 +26,13 @@ export default function createTestDisplayTree() {
 function createTestDisplayNode({
   slots,
   path,
+  props,
   ...init
 }: TreePatchInitDto): TestNode {
   return {
     test: {
       ...init,
+      props: Object.fromEntries(props),
     },
     path,
     createNode(_slot, _index, init) {

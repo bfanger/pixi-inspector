@@ -33,7 +33,7 @@ class TestCanvas {
 /** The props that were sent in the patch */
 function sentProps(patch: TreePatchDto) {
   const props: Record<string, TreeValue> = {};
-  for (const [prop, value] of patch.replaceProps[0]?.values ?? []) {
+  for (const [prop, value] of patch.mergeProps[0]?.values ?? []) {
     props[prop] = value;
   }
   return props;
@@ -125,8 +125,8 @@ describe("blobController", () => {
       revoke: [],
     });
     const patch = sync();
-    expect(patch.mergeProps).toEqual([]);
     expect(patch.replaceProps).toEqual([]);
+    expect(patch.mergeProps).toEqual([]);
     expect(patch.value.map(({ value }) => value)).toEqual([true]); // Resent, but no longer toggling
     expect(setURL).not.toHaveBeenCalled();
   });
@@ -144,8 +144,8 @@ describe("blobController", () => {
       dataUrl: dataURL("a"),
     });
     const next = sync();
-    expect(next.mergeProps).toEqual([]);
     expect(next.replaceProps).toEqual([]);
+    expect(next.mergeProps).toEqual([]);
     expect(next.value.map(({ value }) => value)).toEqual([true]);
   });
 

@@ -16,7 +16,7 @@ describe("applyPatch()", () => {
         {
           path: [{ slot: "children", index: 0 }],
           component: "TextInput",
-          props: {},
+          props: [],
           value: "Hello world",
           events: [{ event: "oninput" }],
         },
@@ -69,13 +69,13 @@ describe("applyPatch()", () => {
   it("should replace and nested append", () => {
     applyPatch(displayTree, {
       value: [],
-      mergeProps: [],
       replaceProps: [],
+      mergeProps: [],
       replacements: [
         {
           path: [{ slot: "children", index: 0 }],
           component: "NumberInput",
-          props: {},
+          props: [],
           value: 0,
         },
       ],
@@ -83,7 +83,7 @@ describe("applyPatch()", () => {
         {
           path: [{ slot: "children", index: 1 }],
           component: "Fragment",
-          props: {},
+          props: [],
           value: null,
           slots: {
             children: [
@@ -93,7 +93,7 @@ describe("applyPatch()", () => {
                   { slot: "children", index: 0 },
                 ],
                 component: "TextInput",
-                props: {},
+                props: [],
                 value: "input 1",
               },
               {
@@ -102,7 +102,7 @@ describe("applyPatch()", () => {
                   { slot: "children", index: 1 },
                 ],
                 component: "TextInput",
-                props: {},
+                props: [],
                 value: "input 2",
               },
             ],
@@ -218,10 +218,10 @@ describe("applyPatch()", () => {
   });
   it("should update props & data and truncate", () => {
     applyPatch(displayTree, {
-      mergeProps: [
+      replaceProps: [
         { path: [{ slot: "children", index: 0 }], values: [["step", 10]] },
       ],
-      replaceProps: [],
+      mergeProps: [],
       value: [{ path: [{ slot: "children", index: 0 }], value: 50 }],
       replacements: [],
       appends: [],
@@ -270,8 +270,8 @@ describe("applyPatch()", () => {
   });
   it("should truncate with null should remove the slot", () => {
     applyPatch(displayTree, {
-      mergeProps: [],
       replaceProps: [],
+      mergeProps: [],
       value: [],
       replacements: [],
       appends: [],
@@ -285,15 +285,15 @@ describe("applyPatch()", () => {
     // Appending should create a new slot.
     applyPatch(displayTree, {
       value: [],
-      mergeProps: [],
       replaceProps: [],
+      mergeProps: [],
       replacements: [],
       truncates: [],
       appends: [
         {
           path: [{ slot: "newSlot", index: 0 }],
           component: "TextInput",
-          props: {},
+          props: [],
           value: "created",
         },
       ],
@@ -309,8 +309,8 @@ describe("applyPatch()", () => {
     const tree = createTestDisplayTree();
     tree.setProps({ label: "a", step: 1 });
     applyPatch(tree, {
-      mergeProps: [],
-      replaceProps: [
+      replaceProps: [],
+      mergeProps: [
         {
           path: [],
           values: [

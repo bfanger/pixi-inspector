@@ -174,14 +174,9 @@ export default function treeViewController<T extends WeakKey>(
     render(key) {
       const parents = parentsStore.get(key) ?? [];
       const depth = parents.length;
-      const props: TreeViewRowProps = {
-        indent: depth - 1,
-        label: "",
-        active: false,
-      };
       return defineUI({
         component: "TreeViewRow",
-        props,
+        props: { indent: depth - 1, label: "", active: false },
         slots: initSlots?.(key, parents),
         events: {
           onclick: () => activate?.(key),
@@ -251,18 +246,13 @@ export default function treeViewController<T extends WeakKey>(
         sync(patch) {
           const parents = parentsStore.get(key) ?? [];
           const count = getExpanded(key, parents);
-          props.expanded = typeof count === "number" ? true : count;
-          syncProps(key, props, parents);
-
-          if (key === focusRef.key) {
-            patch.props = {
-              ...props,
-              autofocus: true,
-            };
+          const autofocus = key === focusRef.key || undefined;
+          patch.props.expanded = typeof count === "number" ? true : count;
+          patch.props.autofocus = autofocus;
+          if (autofocus) {
             focusRef.key = undefined;
-          } else {
-            patch.props = props;
           }
+          syncProps(key, patch.props, parents);
         },
       });
     },

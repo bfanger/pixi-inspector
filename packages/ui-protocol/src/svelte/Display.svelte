@@ -19,7 +19,7 @@
       {
         path: [],
         component: "Fragment",
-        props: {},
+        props: [],
         slots: { children: [] },
       },
       {

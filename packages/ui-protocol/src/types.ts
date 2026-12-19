@@ -110,7 +110,7 @@ export type TreeInit = {
 export type TreePatchInitDto = {
   path: TreePath;
   component: string;
-  props: TreeObjectValue;
+  props: [prop: string, value?: TreeValue][];
   value?: TreeValue;
   setValue?: true;
   events?: ({ event: string } & TreeEventOptions)[];
@@ -127,7 +127,7 @@ export type TreePatchValueDto = {
 /**
  * Patch props of an existing tree node
  */
-type TreePatchPropDto = {
+type TreePatchPropsDto = {
   path: TreePath;
   values: [prop: string, value?: TreeValue][];
 };
@@ -151,8 +151,8 @@ export type TreePatch = {
   truncate: Record<string, number | null>;
 };
 export type TreePatchDto = {
-  mergeProps: TreePatchPropDto[];
-  replaceProps: TreePatchPropDto[];
+  mergeProps: TreePatchPropsDto[];
+  replaceProps: TreePatchPropsDto[];
   value: TreePatchValueDto[];
   replacements: TreePatchInitDto[];
   appends: TreePatchInitDto[];

@@ -33,7 +33,7 @@ evalListen(
           }
           if (attempt === 100) {
             // after ~10s, only detect every 5s (when panel is open)
-            patch.props = { interval: 5_000 };
+            patch.props.interval = 5_000;
             attempt = -1;
           } else if (attempt !== -1) {
             attempt++;

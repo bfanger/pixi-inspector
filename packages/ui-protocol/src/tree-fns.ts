@@ -11,6 +11,7 @@ import type {
   TreePatchValueDto,
   TreeEvent,
   TreeObjectValue,
+  TreeValue,
 } from "./types";
 
 /**
@@ -55,11 +56,11 @@ export function lookupParent<T extends TreeNode>(
  * Apply the patch to the tree, updating the tree in place.
  */
 export function applyPatch(tree: TreeDisplayNode, patch: TreePatchDto) {
-  for (const { path, values } of patch.mergeProps) {
+  for (const { path, values } of patch.replaceProps) {
     const node = lookupNode(tree, path);
     node.setProps(Object.fromEntries(values));
   }
-  for (const { path, values } of patch.replaceProps) {
+  for (const { path, values } of patch.mergeProps) {
     const node = lookupNode(tree, path);
     for (const [prop, value] of values) {
       node.setProp(prop, value);
@@ -242,15 +243,12 @@ export function syncNode(
   try {
     node.sync?.(partial);
     const replaced = partial.props !== partialProps;
-    const entries = Object.entries(partial.props);
-    if (replaced || entries.length > 0) {
-      (replaced ? patch.mergeProps : patch.replaceProps).push({
-        path,
-        // An undefined value is sent as [prop], JSON would convert it to null
-        values: entries.map(([prop, value]) =>
-          value === undefined ? [prop] : [prop, value],
-        ),
-      });
+    // An undefined value is sent as [prop], JSON would convert it to null
+    const values: [prop: string, value?: TreeValue][] = Object.entries(
+      partial.props,
+    ).map(([prop, value]) => (value === undefined ? [prop] : [prop, value]));
+    if (replaced || values.length > 0) {
+      (replaced ? patch.replaceProps : patch.mergeProps).push({ path, values });
     }
   } catch (err) {
     console.warn(err);
@@ -414,7 +412,10 @@ function createInit(
   const dto: TreePatchInitDto = {
     path,
     component,
-    props: patch.props,
+    // An undefined value is sent as [prop], JSON would convert it to null
+    props: Object.entries(patch.props).map(([prop, value]) =>
+      value === undefined ? [prop] : [prop, value],
+    ),
     events: undefined,
     value: patch.value,
     setValue: node.setValue ? true : undefined,
@@ -445,8 +446,8 @@ function createInit(
 
 function createPatch(): TreePatchDto {
   return {
-    mergeProps: [],
     replaceProps: [],
+    mergeProps: [],
     value: [],
     replacements: [],
     appends: [],

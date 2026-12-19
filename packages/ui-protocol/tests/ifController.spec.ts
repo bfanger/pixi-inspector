@@ -20,7 +20,7 @@ describe("ifController", { concurrent: false }, () => {
           component: "Property",
           props: { label: labelRef.value },
           sync: (patch) => {
-            patch.props = { label: labelRef.value };
+            patch.props.label = labelRef.value;
           },
         },
         { component: "TextInput", value: "" },

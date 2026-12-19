@@ -74,7 +74,7 @@ export function initLegacyUI(): UIProtocolInit[] {
           {
             component: "SplitPanels",
             sync(patch) {
-              patch.props = { direction };
+              patch.props.direction = direction;
             },
             events: {
               onresize: [
@@ -315,10 +315,8 @@ function propertyTabs(): UIProtocolInit[] {
         materialRef.value = win.$pixi?.texture;
         previous$pixi = win.$pixi;
         detect();
-        patch.props = {
-          tabs: enabledTabs(),
-          active: activeTab,
-        };
+        patch.props.tabs = enabledTabs();
+        patch.props.active = activeTab;
       },
     },
   ];

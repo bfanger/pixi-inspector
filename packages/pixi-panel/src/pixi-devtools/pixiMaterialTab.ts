@@ -71,7 +71,8 @@ export default function pixiMaterialTab(textureRef: {
             component: "ImageViewer",
             sync(patch) {
               const meta = image && metaMap.get(image);
-              patch.props = { src: srcRef.value, id: meta?.id };
+              patch.props.src = srcRef.value;
+              patch.props.id = meta?.id;
             },
           },
         ],

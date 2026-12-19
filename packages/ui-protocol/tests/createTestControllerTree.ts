@@ -30,10 +30,10 @@ export function createTestControllerTree() {
             props: { label: "Add 10" },
             sync(patch) {
               if (player.x >= 100 && !resetLabel) {
-                patch.props = { label: "Reset" };
+                patch.props.label = "Reset";
                 resetLabel = true;
               } else if (player.x < 100 && resetLabel) {
-                patch.props = { label: "Add 10" };
+                patch.props.label = "Add 10";
                 resetLabel = false;
               }
             },

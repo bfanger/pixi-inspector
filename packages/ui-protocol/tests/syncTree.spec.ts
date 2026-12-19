@@ -24,10 +24,16 @@ describe("syncTree()", () => {
                 "slot": "children",
               },
             ],
-            "props": {
-              "depth": 1,
-              "interval": 500,
-            },
+            "props": [
+              [
+                "interval",
+                500,
+              ],
+              [
+                "depth",
+                1,
+              ],
+            ],
             "setValue": undefined,
             "value": false,
           },
@@ -40,9 +46,12 @@ describe("syncTree()", () => {
                 "slot": "children",
               },
             ],
-            "props": {
-              "step": 1,
-            },
+            "props": [
+              [
+                "step",
+                1,
+              ],
+            ],
             "setValue": true,
             "value": 10,
           },
@@ -59,9 +68,12 @@ describe("syncTree()", () => {
                 "slot": "children",
               },
             ],
-            "props": {
-              "label": "Add 10",
-            },
+            "props": [
+              [
+                "label",
+                "Add 10",
+              ],
+            ],
             "setValue": undefined,
             "value": undefined,
           },
@@ -161,9 +173,12 @@ describe("syncTree()", () => {
                   "slot": "children",
                 },
               ],
-              "props": {
-                "label": "Replaced 1",
-              },
+              "props": [
+                [
+                  "label",
+                  "Replaced 1",
+                ],
+              ],
               "setValue": undefined,
               "value": undefined,
             },
@@ -249,9 +264,12 @@ describe("syncTree()", () => {
                 "slot": "children",
               },
             ],
-            "props": {
-              "label": "dynamic",
-            },
+            "props": [
+              [
+                "label",
+                "dynamic",
+              ],
+            ],
             "setValue": undefined,
             "value": undefined,
           },
@@ -264,7 +282,7 @@ describe("syncTree()", () => {
                 "slot": "children",
               },
             ],
-            "props": {},
+            "props": [],
             "setValue": undefined,
             "slots": {
               "children": [
@@ -281,9 +299,12 @@ describe("syncTree()", () => {
                       "slot": "children",
                     },
                   ],
-                  "props": {
-                    "label": "existing",
-                  },
+                  "props": [
+                    [
+                      "label",
+                      "existing",
+                    ],
+                  ],
                   "setValue": undefined,
                   "value": undefined,
                 },
@@ -300,9 +321,12 @@ describe("syncTree()", () => {
                       "slot": "children",
                     },
                   ],
-                  "props": {
-                    "label": "appended",
-                  },
+                  "props": [
+                    [
+                      "label",
+                      "appended",
+                    ],
+                  ],
                   "setValue": undefined,
                   "value": undefined,
                 },
@@ -349,7 +373,7 @@ describe("syncTree()", () => {
                 "slot": "children",
               },
             ],
-            "props": {},
+            "props": [],
             "setValue": undefined,
             "slots": {
               "children": [
@@ -366,9 +390,12 @@ describe("syncTree()", () => {
                       "slot": "children",
                     },
                   ],
-                  "props": {
-                    "label": "replaced",
-                  },
+                  "props": [
+                    [
+                      "label",
+                      "replaced",
+                    ],
+                  ],
                   "setValue": undefined,
                   "value": undefined,
                 },
@@ -415,7 +442,7 @@ describe("syncTree()", () => {
                 "slot": "children",
               },
             ],
-            "props": {},
+            "props": [],
             "setValue": undefined,
             "slots": {
               "children": [
@@ -432,9 +459,12 @@ describe("syncTree()", () => {
                       "slot": "children",
                     },
                   ],
-                  "props": {
-                    "label": "kept",
-                  },
+                  "props": [
+                    [
+                      "label",
+                      "kept",
+                    ],
+                  ],
                   "setValue": undefined,
                   "value": undefined,
                 },
@@ -460,8 +490,8 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.mergeProps).toEqual([]);
-    expect(patch.replaceProps).toEqual([
+    expect(patch.replaceProps).toEqual([]);
+    expect(patch.mergeProps).toEqual([
       { path: [], values: [["label", "partial"]] },
     ]);
   });
@@ -473,10 +503,10 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.mergeProps).toEqual([
+    expect(patch.replaceProps).toEqual([
       { path: [], values: [["label", "full"]] },
     ]);
-    expect(patch.replaceProps).toEqual([]);
+    expect(patch.mergeProps).toEqual([]);
   });
 
   it("should send an undefined value in replaced patch.props without a value", () => {
@@ -486,7 +516,7 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.mergeProps).toEqual([
+    expect(patch.replaceProps).toEqual([
       { path: [], values: [["label", "full"], ["hint"]] },
     ]);
   });
@@ -494,8 +524,8 @@ describe("syncTree()", () => {
   it("should not send untouched patch.props", () => {
     const tree: TreeControllerNode = { sync() {} };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.mergeProps).toEqual([]);
     expect(patch.replaceProps).toEqual([]);
+    expect(patch.mergeProps).toEqual([]);
   });
 
   it("should send a prop set to undefined without a value", () => {
@@ -505,9 +535,9 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.replaceProps).toEqual([{ path: [], values: [["label"]] }]);
-    expect(JSON.parse(JSON.stringify(patch.replaceProps))).toEqual(
-      patch.replaceProps,
+    expect(patch.mergeProps).toEqual([{ path: [], values: [["label"]] }]);
+    expect(JSON.parse(JSON.stringify(patch.mergeProps))).toEqual(
+      patch.mergeProps,
     );
   });
 
@@ -519,8 +549,8 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.mergeProps).toEqual([]);
     expect(patch.replaceProps).toEqual([]);
+    expect(patch.mergeProps).toEqual([]);
     expect(patch.errors).toEqual([{ path: [], message: "sync failed: boom" }]);
   });
 
@@ -538,8 +568,39 @@ describe("syncTree()", () => {
       },
     };
     const patch = syncTree(tree, [], applyValues(tree, []));
-    expect(patch.appends[0]?.props).toEqual({ label: "dynamic" });
+    expect(patch.appends[0]?.props).toEqual([["label", "dynamic"]]);
     expect(init.props).toEqual({ label: "static" });
+  });
+
+  it("should send an undefined init prop without a value", () => {
+    const tree: TreeControllerNode = {
+      slots: { children: [] },
+      sync(patch) {
+        patch.appends.push({
+          component: "Button",
+          props: { label: "static", hint: undefined },
+        });
+      },
+    };
+    const patch = syncTree(tree, [], applyValues(tree, []));
+    expect(patch.appends[0]?.props).toEqual([["label", "static"], ["hint"]]);
+    expect(JSON.parse(JSON.stringify(patch.appends))).toEqual(patch.appends);
+  });
+
+  it("should send a prop set to undefined in the initial sync without a value", () => {
+    const tree: TreeControllerNode = {
+      slots: { children: [] },
+      sync(patch) {
+        patch.appends.push({
+          ...createButton("static"),
+          sync(patch) {
+            patch.props.label = undefined;
+          },
+        });
+      },
+    };
+    const patch = syncTree(tree, [], applyValues(tree, []));
+    expect(patch.appends[0]?.props).toEqual([["label"]]);
   });
 });
 

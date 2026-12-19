@@ -36,7 +36,9 @@ export function createSvelteNode(
       {
         ...init,
         component: "Warning",
-        props: { message: `Component "${init.component}" was not registered` },
+        props: [
+          ["message", `Component "${init.component}" was not registered`],
+        ],
       },
       sender,
     );
@@ -47,9 +49,9 @@ export function createSvelteNode(
   vdom.Component = component;
 
   const keys = new Set<string>(); // eslint-disable-line svelte/prefer-svelte-reactivity
-  for (const key in init.props) {
+  for (const [key, value] of init.props) {
     keys.add(key);
-    vdom.props[key] = init.props[key];
+    vdom.props[key] = value;
   }
   if (init.events) {
     for (const config of init.events) {
@@ -95,8 +97,6 @@ export function createSvelteNode(
       node.sender.setValue(node, value);
     };
   }
-
-  leaf.setProps(init.props);
 
   if (init.slots === undefined) {
     return leaf;
