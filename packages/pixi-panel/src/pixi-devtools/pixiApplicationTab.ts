@@ -9,7 +9,8 @@ export default function pixiApplicationTab(appRef: {
   value: Application | undefined;
 }) {
   return defineUI({
-    component: "Fragment",
+    component: "Box",
+    props: { padding: 8, gap: 1 },
     children: [
       ifController(() => appRef.value?.ticker, tickerPanel),
       ifController(() => appRef.value?.renderer?.background, backgroundPanel),

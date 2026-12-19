@@ -167,9 +167,6 @@ function initSceneGraph(): UIProtocolInit[] {
 
 function propertyTabs(): UIProtocolInit[] {
   const appRef: Parameters<typeof pixiApplicationTab>[0] = { value: undefined };
-  const materialRef: Parameters<typeof pixiMaterialTab>[0] = {
-    value: undefined,
-  };
   const allTabs = {
     scene: { icon: "scene_data", label: "Scene Properties" },
     object: { icon: "object_data", label: "Object Properties" },
@@ -179,6 +176,7 @@ function propertyTabs(): UIProtocolInit[] {
   type TabKey = keyof typeof allTabs;
 
   let previous$pixi: any = {};
+  let previousTexture: unknown;
   let definitions: ReturnType<typeof properties.definitions>;
   let preferredTab: TabKey = "text";
   let availableTabs: TabKey[] = [];
@@ -198,7 +196,7 @@ function propertyTabs(): UIProtocolInit[] {
     if (definitions.text.length !== 0) {
       availableTabs.push("text");
     }
-    if (materialRef.value) {
+    if (win.$pixi?.texture) {
       availableTabs.push("material");
     }
     if (availableTabs.includes(preferredTab)) {
@@ -274,31 +272,37 @@ function propertyTabs(): UIProtocolInit[] {
     {
       component: "Tabs",
       children: [
-        {
-          component: "Box",
-          props: { padding: 8, gap: 1, grow: 1 },
-          children: [
-            ifController(
-              () => activeTab,
-              (activeTabRef) => [
-                switchController(() => activeTabRef.value, {
-                  scene: () => pixiApplicationTab(appRef),
-                  object: () =>
-                    defineUI({
+        ifController(
+          () => activeTab,
+          (activeTabRef) => [
+            switchController(() => activeTabRef.value, {
+              scene: () => pixiApplicationTab(appRef),
+              object: () =>
+                defineUI({
+                  component: "Box",
+                  props: { padding: 8, gap: 1 },
+                  children: [
+                    {
                       component: "PixiObjectProperties",
                       ...initPanel("object"),
-                    }),
-                  text: () =>
-                    defineUI({
+                    },
+                  ],
+                }),
+              text: () =>
+                defineUI({
+                  component: "Box",
+                  props: { padding: 8, gap: 1 },
+                  children: [
+                    {
                       component: "PixiTextProperties",
                       ...initPanel("text"),
-                    }),
-                  material: () => pixiMaterialTab(materialRef),
+                    },
+                  ],
                 }),
-              ],
-            ),
+              material: () => pixiMaterialTab(),
+            }),
           ],
-        },
+        ),
       ],
       events: {
         setActive(tab) {
@@ -308,12 +312,17 @@ function propertyTabs(): UIProtocolInit[] {
       },
       sync(patch) {
         const nextApp = legacy.app();
-        if (previous$pixi === win.$pixi && appRef.value === nextApp) {
+        const nextTexture = win.$pixi?.texture;
+        if (
+          previous$pixi === win.$pixi &&
+          appRef.value === nextApp &&
+          !previousTexture === !nextTexture
+        ) {
           return;
         }
         appRef.value = nextApp;
-        materialRef.value = win.$pixi?.texture;
         previous$pixi = win.$pixi;
+        previousTexture = nextTexture;
         detect();
         patch.props.tabs = enabledTabs();
         patch.props.active = activeTab;
@@ -477,10 +486,31 @@ function getUnpatchedExamples() {
   );
 }
 
+let iframesObserver: MutationObserver | undefined;
+
 /**
- * Patch the iframe sandbox on https://pixijs.com examples site to allow the devtools to connect
+ * Patch the iframe's on https://pixijs.com to allow the devtools to connect to the examples and tutorials
  */
 function patchPixiExamples() {
+  if (!iframesObserver) {
+    iframesObserver = new MutationObserver((mutations) => {
+      if (
+        mutations.some((mutation) =>
+          Array.from(mutation.addedNodes).some(
+            (node) =>
+              node instanceof HTMLIFrameElement ||
+              (node instanceof Element && node.querySelector("iframe")),
+          ),
+        )
+      ) {
+        patchPixiExamples();
+      }
+    });
+    iframesObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
   const descriptor = Object.getOwnPropertyDescriptor(
     HTMLIFrameElement.prototype,
     "srcdoc",

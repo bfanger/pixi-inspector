@@ -16,18 +16,15 @@ type Pixi7Texture = {
   };
 };
 
-type Meta = {
-  id: string;
-  version: number;
+let autoId = 0;
+const metaMap = new WeakMap<object, { id: string; version: number }>();
+const win = window as {
+  $pixi?: { texture?: Pixi8Texture | Pixi7Texture | Textures.Texture };
 };
 
-const metaMap = new WeakMap<BlobSource, Meta>();
-let autoId = 0;
-
-export default function pixiMaterialTab(textureRef: {
-  value: Pixi8Texture | Pixi7Texture | Textures.Texture | undefined;
-}) {
-  let image: BlobSource | undefined;
+export default function pixiMaterialTab() {
+  let previousNode: object | undefined;
+  let previousImage: BlobSource | undefined;
   let src: string | undefined;
 
   let watched: Emitter | undefined;
@@ -35,9 +32,8 @@ export default function pixiMaterialTab(textureRef: {
   const events = ["update", "resize", "loaded"];
 
   function onUpdate() {
-    const meta = image && metaMap.get(image);
-    if (meta) {
-      meta.version += 1;
+    if (previousImage) {
+      resolveMeta(previousImage).version += 1;
     }
   }
   function listenForChanges(emitter: Emitter) {
@@ -56,8 +52,12 @@ export default function pixiMaterialTab(textureRef: {
     children: [
       blobController(
         () => {
-          const meta = image && metaMap.get(image);
-          return image && meta && { source: image, version: meta.version };
+          return (
+            previousImage && {
+              source: previousImage,
+              version: resolveMeta(previousImage).version,
+            }
+          );
         },
         (url) => {
           src = url;
@@ -70,48 +70,53 @@ export default function pixiMaterialTab(textureRef: {
           {
             component: "ImageViewer",
             sync(patch) {
-              const meta = image && metaMap.get(image);
               patch.props.src = srcRef.value;
-              patch.props.id = meta?.id;
+              patch.props.id = previousNode && resolveMeta(previousNode).id;
             },
           },
         ],
       ),
     ],
     sync() {
-      const texture = textureRef.value;
-      let next: BlobSource | undefined;
+      const node = win.$pixi;
+      const texture = node?.texture;
+      let image: BlobSource | undefined;
       let emitter: Emitter | undefined;
       if (texture && "source" in texture) {
         const source = texture.source;
         if (Array.isArray(source)) {
-          next = source[0]?.image ?? undefined; // Phaser
+          image = source[0]?.image ?? undefined; // Phaser
         } else {
-          next = source?.resource; // Pixi 8
+          image = source?.resource; // Pixi 8
           emitter = source as Emitter;
         }
       } else if (texture && "baseTexture" in texture) {
-        next = texture.baseTexture?.resource?.source; // Pixi 7
+        image = texture.baseTexture?.resource?.source; // Pixi 7
         emitter = texture.baseTexture;
       }
-      if (!next) {
+      if (!image) {
         emitter = undefined;
+        src = undefined;
       }
       if (emitter !== watched) {
         cancelWatch?.();
         watched = emitter;
         cancelWatch = emitter && listenForChanges(emitter);
       }
-      if (next !== image) {
-        image = next;
-        src = undefined;
-        if (next && !metaMap.has(next)) {
-          metaMap.set(next, {
-            id: `${Math.random().toString(16).slice(2)}-${++autoId}`,
-            version: 1,
-          });
-        }
-      }
+      previousNode = node;
+      previousImage = image;
     },
   });
+}
+
+function resolveMeta(target: object) {
+  let meta = metaMap.get(target);
+  if (!meta) {
+    meta = {
+      id: `${Math.random().toString(16).slice(2)}-${++autoId}`,
+      version: 1,
+    };
+    metaMap.set(target, meta);
+  }
+  return meta;
 }

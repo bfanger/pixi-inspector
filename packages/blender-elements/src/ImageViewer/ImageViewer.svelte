@@ -19,7 +19,15 @@
   let lastMousePos = { x: 0, y: 0 };
 
   let key = $derived(id ?? src);
-  let zoom = $derived(zooms[key] ?? 1);
+  const margin = 8;
+  let zoom = $derived(
+    zooms[key] ??
+      Math.min(
+        1,
+        (Math.max(128, clientWidth) - margin * 2) / naturalWidth,
+        (Math.max(128, clientHeight) - margin * 2) / naturalHeight,
+      ),
+  );
   let offset = $derived(offsets[key] ?? { x: 0, y: 0 });
   let width = $derived(naturalWidth * zoom);
   let height = $derived(naturalHeight * zoom);
