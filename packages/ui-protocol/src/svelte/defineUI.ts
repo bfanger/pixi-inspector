@@ -49,7 +49,7 @@ export type Init<TComponent extends string, TProps extends AnyProps> = {
   : unknown);
 
 export type UIProtocolPatch<T extends AnyProps> = {
-  props?: InitProps<T>;
+  props: InitProps<T>;
   replacements: (UIProtocolInit & { slot?: string; index: number })[];
   appends: (UIProtocolInit & { slot?: string })[];
   truncate: Record<string, number | null>;

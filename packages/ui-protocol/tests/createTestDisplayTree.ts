@@ -31,7 +31,10 @@ function createTestDisplayNode({
       return createTestDisplayNode(init);
     },
     setProps(props) {
-      this.test.props = props;
+      this.test.props = { ...props };
+    },
+    setProp(prop, value) {
+      this.test.props[prop] = value;
     },
     setValue(data) {
       this.test.value = data;

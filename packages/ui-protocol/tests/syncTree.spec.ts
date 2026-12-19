@@ -67,6 +67,7 @@ describe("syncTree()", () => {
           },
         ],
         "errors": [],
+        "prop": [],
         "props": [],
         "replacements": [],
         "truncates": [],
@@ -81,6 +82,7 @@ describe("syncTree()", () => {
         {
           "appends": [],
           "errors": [],
+          "prop": [],
           "props": [],
           "replacements": [],
           "truncates": [],
@@ -112,6 +114,7 @@ describe("syncTree()", () => {
         {
           "appends": [],
           "errors": [],
+          "prop": [],
           "props": [],
           "replacements": [],
           "truncates": [],
@@ -146,6 +149,7 @@ describe("syncTree()", () => {
         {
           "appends": [],
           "errors": [],
+          "prop": [],
           "props": [],
           "replacements": [
             {
@@ -187,6 +191,7 @@ describe("syncTree()", () => {
         {
           "appends": [],
           "errors": [],
+          "prop": [],
           "props": [],
           "replacements": [],
           "truncates": [
@@ -307,6 +312,7 @@ describe("syncTree()", () => {
           },
         ],
         "errors": [],
+        "prop": [],
         "props": [],
         "replacements": [],
         "truncates": [],
@@ -372,6 +378,7 @@ describe("syncTree()", () => {
           },
         ],
         "errors": [],
+        "prop": [],
         "props": [],
         "replacements": [],
         "truncates": [],
@@ -437,12 +444,84 @@ describe("syncTree()", () => {
           },
         ],
         "errors": [],
+        "prop": [],
         "props": [],
         "replacements": [],
         "truncates": [],
         "value": [],
       }
     `);
+  });
+
+  it("should send mutations of patch.props as prop", () => {
+    const tree: TreeControllerNode = {
+      sync(patch) {
+        patch.props.label = "partial";
+      },
+    };
+    const patch = syncTree(tree, [], applyValues(tree, []));
+    expect(patch.props).toEqual([]);
+    expect(patch.prop).toEqual([{ path: [], values: [["label", "partial"]] }]);
+  });
+
+  it("should send a replaced patch.props as props", () => {
+    const tree: TreeControllerNode = {
+      sync(patch) {
+        patch.props = { label: "full" };
+      },
+    };
+    const patch = syncTree(tree, [], applyValues(tree, []));
+    expect(patch.props).toEqual([{ path: [], values: { label: "full" } }]);
+    expect(patch.prop).toEqual([]);
+  });
+
+  it("should not send untouched patch.props", () => {
+    const tree: TreeControllerNode = { sync() {} };
+    const patch = syncTree(tree, [], applyValues(tree, []));
+    expect(patch.props).toEqual([]);
+    expect(patch.prop).toEqual([]);
+  });
+
+  it("should send a prop set to undefined without a value", () => {
+    const tree: TreeControllerNode = {
+      sync(patch) {
+        patch.props.label = undefined;
+      },
+    };
+    const patch = syncTree(tree, [], applyValues(tree, []));
+    expect(patch.prop).toEqual([{ path: [], values: [["label"]] }]);
+    expect(JSON.parse(JSON.stringify(patch.prop))).toEqual(patch.prop);
+  });
+
+  it("should not send props when sync throws", () => {
+    const tree: TreeControllerNode = {
+      sync(patch) {
+        patch.props.label = "partial";
+        throw new Error("boom");
+      },
+    };
+    const patch = syncTree(tree, [], applyValues(tree, []));
+    expect(patch.props).toEqual([]);
+    expect(patch.prop).toEqual([]);
+    expect(patch.errors).toEqual([{ path: [], message: "sync failed: boom" }]);
+  });
+
+  it("should not mutate the init props in the initial sync", () => {
+    const init = createButton("static");
+    const tree: TreeControllerNode = {
+      slots: { children: [] },
+      sync(patch) {
+        patch.appends.push({
+          ...init,
+          sync(patch) {
+            patch.props.label = "dynamic";
+          },
+        });
+      },
+    };
+    const patch = syncTree(tree, [], applyValues(tree, []));
+    expect(patch.appends[0]?.props).toEqual({ label: "dynamic" });
+    expect(init.props).toEqual({ label: "static" });
   });
 });
 

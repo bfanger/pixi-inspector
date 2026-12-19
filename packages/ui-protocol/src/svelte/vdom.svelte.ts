@@ -79,6 +79,10 @@ export function createSvelteNode(
         vdom.props[key] = props[key];
       }
     },
+    setProp(prop: string, value: TreeValue) {
+      keys.add(prop);
+      vdom.props[prop] = value;
+    },
   };
   node = leaf;
 

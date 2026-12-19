@@ -30,6 +30,7 @@ describe("sender", () => {
       {
         "createNode": [Function],
         "path": [],
+        "setProp": [Function],
         "setProps": [Function],
         "setValue": [Function],
         "slots": {
@@ -76,6 +77,7 @@ describe("sender", () => {
       {
         "createNode": [Function],
         "path": [],
+        "setProp": [Function],
         "setProps": [Function],
         "setValue": [Function],
         "slots": {
@@ -88,6 +90,7 @@ describe("sender", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -114,6 +117,7 @@ describe("sender", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -135,6 +139,7 @@ describe("sender", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -209,6 +214,7 @@ describe("sender", () => {
       {
         "createNode": [Function],
         "path": [],
+        "setProp": [Function],
         "setProps": [Function],
         "setValue": [Function],
         "slots": {
@@ -221,6 +227,7 @@ describe("sender", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -247,6 +254,7 @@ describe("sender", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -268,6 +276,7 @@ describe("sender", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -329,6 +338,7 @@ describe("sender", () => {
       {
         "createNode": [Function],
         "path": [],
+        "setProp": [Function],
         "setProps": [Function],
         "setValue": [Function],
         "slots": {
@@ -341,6 +351,7 @@ describe("sender", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -367,6 +378,7 @@ describe("sender", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -388,6 +400,7 @@ describe("sender", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {

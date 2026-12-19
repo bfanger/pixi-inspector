@@ -9,6 +9,7 @@ describe("applyPatch()", () => {
     applyPatch(displayTree, {
       value: [],
       props: [],
+      prop: [],
       replacements: [],
       truncates: [],
       appends: [
@@ -26,6 +27,7 @@ describe("applyPatch()", () => {
       {
         "createNode": [Function],
         "path": [],
+        "setProp": [Function],
         "setProps": [Function],
         "setValue": [Function],
         "slots": {
@@ -38,6 +40,7 @@ describe("applyPatch()", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -67,6 +70,7 @@ describe("applyPatch()", () => {
     applyPatch(displayTree, {
       value: [],
       props: [],
+      prop: [],
       replacements: [
         {
           path: [{ slot: "children", index: 0 }],
@@ -112,6 +116,7 @@ describe("applyPatch()", () => {
       {
         "createNode": [Function],
         "path": [],
+        "setProp": [Function],
         "setProps": [Function],
         "setValue": [Function],
         "slots": {
@@ -124,6 +129,7 @@ describe("applyPatch()", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -141,6 +147,7 @@ describe("applyPatch()", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "slots": {
@@ -157,6 +164,7 @@ describe("applyPatch()", () => {
                         "slot": "children",
                       },
                     ],
+                    "setProp": [Function],
                     "setProps": [Function],
                     "setValue": [Function],
                     "test": {
@@ -178,6 +186,7 @@ describe("applyPatch()", () => {
                         "slot": "children",
                       },
                     ],
+                    "setProp": [Function],
                     "setProps": [Function],
                     "setValue": [Function],
                     "test": {
@@ -210,6 +219,7 @@ describe("applyPatch()", () => {
   it("should update props & data and truncate", () => {
     applyPatch(displayTree, {
       props: [{ path: [{ slot: "children", index: 0 }], values: { step: 10 } }],
+      prop: [],
       value: [{ path: [{ slot: "children", index: 0 }], value: 50 }],
       replacements: [],
       appends: [],
@@ -220,6 +230,7 @@ describe("applyPatch()", () => {
       {
         "createNode": [Function],
         "path": [],
+        "setProp": [Function],
         "setProps": [Function],
         "setValue": [Function],
         "slots": {
@@ -232,6 +243,7 @@ describe("applyPatch()", () => {
                   "slot": "children",
                 },
               ],
+              "setProp": [Function],
               "setProps": [Function],
               "setValue": [Function],
               "test": {
@@ -257,6 +269,7 @@ describe("applyPatch()", () => {
   it("should truncate with null should remove the slot", () => {
     applyPatch(displayTree, {
       props: [],
+      prop: [],
       value: [],
       replacements: [],
       appends: [],
@@ -271,6 +284,7 @@ describe("applyPatch()", () => {
     applyPatch(displayTree, {
       value: [],
       props: [],
+      prop: [],
       replacements: [],
       truncates: [],
       appends: [
@@ -287,5 +301,28 @@ describe("applyPatch()", () => {
     expect(displayTree.slots!.newSlot.length).toBe(1);
     expect(displayTree.slots!.newSlot[0].test.component).toBe("TextInput");
     expect(displayTree.slots!.newSlot[0].test.value).toBe("created");
+  });
+
+  it("should merge prop into the existing props", () => {
+    const tree = createTestDisplayTree();
+    tree.setProps({ label: "a", step: 1 });
+    applyPatch(tree, {
+      props: [],
+      prop: [
+        {
+          path: [],
+          values: [
+            ["step", 2],
+            ["min", 0],
+          ],
+        },
+      ],
+      value: [],
+      replacements: [],
+      appends: [],
+      truncates: [],
+      errors: [],
+    });
+    expect(tree.test.props).toEqual({ label: "a", step: 2, min: 0 });
   });
 });

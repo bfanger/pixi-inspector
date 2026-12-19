@@ -10,6 +10,7 @@ import type {
   TreePatchInitDto,
   TreePatchValueDto,
   TreeEvent,
+  TreeObjectValue,
 } from "./types";
 
 /**
@@ -57,6 +58,12 @@ export function applyPatch(tree: TreeDisplayNode, patch: TreePatchDto) {
   for (const { path, values: props } of patch.props) {
     const node = lookupNode(tree, path);
     node.setProps(props);
+  }
+  for (const { path, values } of patch.prop) {
+    const node = lookupNode(tree, path);
+    for (const [prop, value] of values) {
+      node.setProp(prop, value);
+    }
   }
   applyDisplayValues(tree, patch.value);
   for (const replacement of patch.replacements) {
@@ -225,13 +232,28 @@ export function syncNode(
   path: TreePath,
   patch: TreePatchDto,
 ): void {
+  const partialProps: TreeObjectValue = {};
   const partial: TreePatch = {
+    props: partialProps,
     replacements: [],
     appends: [],
     truncate: {},
   };
   try {
     node.sync?.(partial);
+    if (partial.props !== partialProps) {
+      patch.props.push({ path, values: partial.props });
+    } else {
+      const values = Object.entries(partialProps);
+      if (values.length > 0) {
+        patch.prop.push({
+          path,
+          values: values.map(([prop, value]) =>
+            value === undefined ? [prop] : [prop, value],
+          ),
+        });
+      }
+    }
   } catch (err) {
     console.warn(err);
     patch.errors.push({
@@ -239,6 +261,7 @@ export function syncNode(
       message: `sync failed: ${err instanceof Error ? err.message : ""}`,
     });
   }
+
   const nested = applyPartial(patch, node, path, partial);
   for (const [slot, { skip, length }] of Object.entries(nested)) {
     for (let i = 0; i < length; i++) {
@@ -252,6 +275,7 @@ export function syncNode(
 
 /**
  * Based on the partial patch information add changes to the target TreePatchDto.
+ * Props are handled by syncNode.
  */
 function applyPartial(
   target: TreePatchDto,
@@ -261,9 +285,6 @@ function applyPartial(
 ): Record<string, { length: number; skip: number[] }> {
   if ("value" in patch) {
     target.value.push({ path, value: patch.value });
-  }
-  if (patch.props) {
-    target.props.push({ path, values: patch.props });
   }
   const slots: Record<string, { length: number; skip: number[] }> = {};
   if (node.slots) {
@@ -353,7 +374,7 @@ function createInit(
   }
 
   const patch: TreePatch = {
-    props,
+    props: { ...props },
     value,
     replacements: [],
     appends: [],
@@ -395,7 +416,7 @@ function createInit(
   const dto: TreePatchInitDto = {
     path,
     component,
-    props: patch.props ?? {},
+    props: patch.props,
     events: undefined,
     value: patch.value,
     setValue: node.setValue ? true : undefined,
@@ -427,6 +448,7 @@ function createInit(
 function createPatch(): TreePatchDto {
   return {
     props: [],
+    prop: [],
     value: [],
     replacements: [],
     appends: [],

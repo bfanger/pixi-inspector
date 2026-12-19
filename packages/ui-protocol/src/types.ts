@@ -19,11 +19,13 @@ export type TreeDisplayNode = TreeDisplayContainerNode | TreeDisplayLeafNode;
 export type TreeDisplayLeafNode = {
   readonly path: TreePath;
   setProps(props: TreeObjectValue): void;
+  setProp(prop: string, value: TreeValue): void;
   setValue?: (value: TreeValue) => void;
 };
 export type TreeDisplayContainerNode = {
   readonly path: TreePath;
   setProps(props: TreeObjectValue): void;
+  setProp(prop: string, value: TreeValue): void;
   setValue?: (value: TreeValue) => void;
   slots: Record<string, TreeDisplayNode[]>;
   createNode(
@@ -123,11 +125,18 @@ export type TreePatchValueDto = {
   value: TreeValue;
 };
 /**
- * Patch props for updating an existing tree node
+ * Patch all props for updating an existing tree node
  */
 type TreePatchPropsDto = {
   path: TreePath;
   values: TreeObjectValue;
+};
+/**
+ * Patch subset of props in an existing tree node
+ */
+type TreePatchPartialPropDto = {
+  path: TreePath;
+  values: [prop: string, value?: TreeValue][];
 };
 
 type TreePatchErrorDto = {
@@ -142,7 +151,7 @@ type TreePatchTruncateDto = {
 };
 
 export type TreePatch = {
-  props?: TreeObjectValue;
+  props: TreeObjectValue;
   value?: TreeValue;
   replacements: (TreeInit & { slot?: string; index: number })[];
   appends: (TreeInit & { slot?: string })[];
@@ -150,6 +159,7 @@ export type TreePatch = {
 };
 export type TreePatchDto = {
   props: TreePatchPropsDto[];
+  prop: TreePatchPartialPropDto[];
   value: TreePatchValueDto[];
   replacements: TreePatchInitDto[];
   appends: TreePatchInitDto[];
