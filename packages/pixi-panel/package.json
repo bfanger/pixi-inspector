@@ -14,7 +14,7 @@
     "concurrently": "^10.1.0",
     "esbuild": "^0.28.2",
     "phaser": "^4.3.0",
-    "pixi.js": "^8.23.0",
+    "pixi.js": "^8.24.0",
     "ui-protocol": "workspace:*"
   }
 }

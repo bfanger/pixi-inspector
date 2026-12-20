@@ -4,7 +4,8 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "ignoreDeprecations": "5.0",
-    "esModuleInterop": true,
+    "allowJs": true,
+    "checkJs": true,
     "lib": ["ESNext", "DOM"],
     "target": "ESNext",
     "skipLibCheck": true,
@@ -34,5 +35,13 @@
     "packages/blender-elements/.storybook/main.ts",
     "packages/blender-elements/.storybook/preview.ts"
   ],
-  "exclude": ["demo-apps/excalibur/res/*.tsx", "demo-apps/excalibur/dist/**"]
+  "exclude": [
+    "demo-apps/excalibur/res/*.tsx",
+    "browser-extensions/firefox-extension/profile",
+    "**/dist",
+    "**/build",
+    "**/.svelte-kit",
+    "**/playwright-report",
+    "**/test-results"
+  ]
 }
