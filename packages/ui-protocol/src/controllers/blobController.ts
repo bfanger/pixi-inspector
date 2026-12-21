@@ -1,7 +1,12 @@
 import defineUI from "../svelte/defineUI";
 
 export type BlobSource =
-  Blob | ImageBitmap | HTMLImageElement | HTMLCanvasElement | HTMLVideoElement;
+  | Blob
+  | ImageBitmap
+  | HTMLImageElement
+  | HTMLCanvasElement
+  | HTMLVideoElement
+  | OffscreenCanvas;
 
 let autoId = 0;
 
@@ -99,6 +104,9 @@ export default function blobController(
 }
 
 async function draw(source: Exclude<BlobSource, Blob>) {
+  if ("convertToBlob" in source) {
+    return await source.convertToBlob({ type: "image/webp", quality: 1 });
+  }
   const [width, height] =
     "naturalWidth" in source
       ? [source.naturalWidth, source.naturalHeight]

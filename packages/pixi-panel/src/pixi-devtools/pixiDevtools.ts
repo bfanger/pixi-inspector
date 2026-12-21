@@ -137,10 +137,6 @@ export default function pixiDevtools() {
         // node is GameObjects.Particles.ParticleEmitterManager (Removed in Phaser 3.60)
         return (node as any).emitters.list as UniversalNode[];
       }
-      if ("alive" in node) {
-        // node is GameObjects.Particles.ParticleEmitter
-        return (node as any).alive as UniversalNode[];
-      }
       return undefined;
     },
     parentOf(node: UniversalNode) {

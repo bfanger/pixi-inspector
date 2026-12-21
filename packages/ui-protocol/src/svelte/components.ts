@@ -22,6 +22,7 @@ import TreeViewRow from "blender-elements/src/TreeViewRow/TreeViewRow.svelte";
 import VirtualList from "blender-elements/src/VirtualList/VirtualList.svelte";
 import Region from "blender-elements/src/Region/Region.svelte";
 import ImageViewer from "blender-elements/src/ImageViewer/ImageViewer.svelte";
+import CursorPreview from "blender-elements/src/CursorPreview/CursorPreview.svelte";
 
 const components = {
   Fragment,
@@ -48,6 +49,7 @@ const components = {
   VirtualList,
   Region,
   ImageViewer,
+  CursorPreview,
 } as const;
 
 type BaseComponents = {

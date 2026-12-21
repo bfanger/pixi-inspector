@@ -1,7 +1,9 @@
 import treeViewController from "ui-protocol/src/controllers/treeViewController";
 import type { PixiDevtools, UniversalNode } from "../types";
 import ifController from "ui-protocol/src/controllers/ifController";
+import blobController from "ui-protocol/src/controllers/blobController";
 import defineUI from "ui-protocol/src/svelte/defineUI";
+import drawPreview from "./drawPreview";
 
 const win = window as any;
 
@@ -11,6 +13,7 @@ export default function pixiTreeView(
 ) {
   const jumpToRef = { key: undefined as UniversalNode | undefined };
   let previous$pixi: UniversalNode | undefined;
+  let preview: { source: OffscreenCanvas; src?: string } | undefined;
 
   function treeViewOptions(rootRef: { value: UniversalNode }) {
     return {
@@ -28,9 +31,14 @@ export default function pixiTreeView(
       },
       onmouseenter(node: UniversalNode) {
         legacy.selection.highlight(node);
+        const source = drawPreview(node);
+        preview = source && { source };
+        return 2; // sync the framePreview
       },
       onmouseleave() {
         legacy.selection.highlight(undefined);
+        preview = undefined;
+        return 2;
       },
       onkeydown(node: UniversalNode, event: { key: string }) {
         if (event.key === "h" && "visible" in node) {
@@ -181,6 +189,32 @@ export default function pixiTreeView(
     });
   }
 
+  function cursorPreview() {
+    return defineUI({
+      component: "Fragment",
+      children: [
+        ifController(
+          () => preview,
+          (ref) => [
+            blobController(
+              () => ref.value,
+              (url) => {
+                ref.value.src = url;
+                return 2;
+              },
+            ),
+          ],
+        ),
+        {
+          component: "CursorPreview",
+          sync(patch) {
+            patch.props.src = preview?.src;
+          },
+        },
+      ],
+    });
+  }
+
   return ifController(
     () => {
       if (previous$pixi !== win.$pixi) {
@@ -192,8 +226,8 @@ export default function pixiTreeView(
     (rootRef) => [
       ifController(
         () => queryRef.value !== "",
-        () => [searchResultsTree(rootRef)],
-        () => [sceneGraphTree(rootRef)],
+        () => [searchResultsTree(rootRef), cursorPreview()],
+        () => [sceneGraphTree(rootRef), cursorPreview()],
       ),
     ],
     () => [
@@ -257,10 +291,6 @@ function getNested(
   if ("emitters" in node) {
     // node is GameObjects.Particles.ParticleEmitterManager (Removed in Phaser 3.60)
     return (node as any).emitters.list as UniversalNode[];
-  }
-  if ("alive" in node) {
-    // node is GameObjects.Particles.ParticleEmitter
-    return (node as any).alive as UniversalNode[];
   }
 }
 
