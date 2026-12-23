@@ -6,7 +6,7 @@ import pixiDevtoolsViewport from "./pixiDevtoolsViewport";
 import pixiDevtoolsOverlay from "./pixiDevtoolsOverlay";
 import pixiDevtoolsClickToSelect from "./pixiDevtoolsClickToSelect";
 import refreshController from "ui-protocol/src/controllers/refreshController";
-import defineUI, { type UIProtocolInit } from "ui-protocol/src/svelte/defineUI";
+import type { UIProtocolInit } from "ui-protocol/src/svelte/defineUI";
 import switchController from "ui-protocol/src/controllers/switchController";
 import ifController from "ui-protocol/src/controllers/ifController";
 import pixiApplicationTab from "./pixiApplicationTab";
@@ -276,9 +276,9 @@ function propertyTabs(): UIProtocolInit[] {
           () => activeTab,
           (activeTabRef) => [
             switchController(() => activeTabRef.value, {
-              scene: () => pixiApplicationTab(appRef),
-              object: () =>
-                defineUI({
+              scene: () => [pixiApplicationTab(appRef)],
+              object: () => [
+                {
                   component: "Box",
                   props: { padding: 8, gap: 1 },
                   children: [
@@ -287,9 +287,10 @@ function propertyTabs(): UIProtocolInit[] {
                       ...initPanel("object"),
                     },
                   ],
-                }),
-              text: () =>
-                defineUI({
+                },
+              ],
+              text: () => [
+                {
                   component: "Box",
                   props: { padding: 8, gap: 1 },
                   children: [
@@ -298,8 +299,9 @@ function propertyTabs(): UIProtocolInit[] {
                       ...initPanel("text"),
                     },
                   ],
-                }),
-              material: () => pixiMaterialTab(),
+                },
+              ],
+              material: () => [pixiMaterialTab()],
             }),
           ],
         ),

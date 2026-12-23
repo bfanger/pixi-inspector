@@ -9,7 +9,7 @@ type BlobRequest = ReturnType<Parameters<typeof blobController>[0]>;
 
 type TestImage = ImageBitmap & { name: string };
 
-function createImage(name: string) {
+function createTestImage(name: string) {
   return { name, width: 1, height: 1 } as TestImage;
 }
 
@@ -117,7 +117,7 @@ describe("blobController", () => {
 
   it("should upload the image once as data url", async () => {
     const { sync, receive, setURL, props } = setup({
-      value: { source: createImage("a") },
+      value: { source: createTestImage("a") },
     });
     expect(await receive()).toBe(dataURL("a"));
     expect(props()).toEqual({
@@ -132,7 +132,7 @@ describe("blobController", () => {
   });
 
   it("should toggle the value until prepared and upload on check", async () => {
-    const { sync, check } = setup({ value: { source: createImage("a") } });
+    const { sync, check } = setup({ value: { source: createTestImage("a") } });
     const values = () => sync().value.map(({ value }) => value);
     expect(values()).toEqual([false]);
     expect(values()).toEqual([true]);
@@ -152,7 +152,7 @@ describe("blobController", () => {
   it("should use the result of the callback as sync depth", async () => {
     for (const depth of [0, 1]) {
       const { receive, respond, setURL, rootSync } = setup(
-        { value: { source: createImage("a") } },
+        { value: { source: createTestImage("a") } },
         depth,
       );
       await receive();
@@ -164,7 +164,7 @@ describe("blobController", () => {
   });
 
   it("should upload a new version and revoke the previous url", async () => {
-    const image = createImage("a1");
+    const image = createTestImage("a1");
     const state = { value: { source: image, version: 1 } };
     const { receive, respond, setURL, sync, props } = setup(state);
     await receive();
@@ -183,10 +183,10 @@ describe("blobController", () => {
   });
 
   it("should revoke the url of a previous upload", async () => {
-    const state = { value: { source: createImage("a") } };
+    const state = { value: { source: createTestImage("a") } };
     const { receive, respond, setURL, revoked, ids, sync } = setup(state);
     await receive();
-    state.value = { source: createImage("b") };
+    state.value = { source: createTestImage("b") };
     sync();
     expect(await receive()).toBe(dataURL("b"));
     respond("blob:a", ids[0]);
@@ -197,7 +197,7 @@ describe("blobController", () => {
   });
 
   it("should use the url of the latest upload when a newer version is requested", async () => {
-    const image = createImage("a");
+    const image = createTestImage("a");
     const state = { value: { source: image, version: 1 } };
     const { receive, respond, setURL, revoked } = setup(state);
     await receive();
@@ -208,7 +208,7 @@ describe("blobController", () => {
   });
 
   it("should use the url of each upload while newer versions are requested", async () => {
-    const image = createImage("a1");
+    const image = createTestImage("a1");
     const state = { value: { source: image, version: 1 } };
     const { receive, respond, setURL, sync, props } = setup(state);
     await receive();
@@ -234,16 +234,16 @@ describe("blobController", () => {
 
   it("should finish the running encode before starting the next one", async () => {
     const state: { value: BlobRequest } = {
-      value: { source: createImage("a") },
+      value: { source: createTestImage("a") },
     };
     const { receive, sync } = setup(state);
-    state.value = { source: createImage("b") }; // while a is being encoded
+    state.value = { source: createTestImage("b") }; // while a is being encoded
     sync();
     expect(await receive()).toBe(dataURL("a"));
     expect(await receive()).toBe(dataURL("b"));
     expect(await receive()).toBeUndefined();
 
-    state.value = { source: createImage("c") };
+    state.value = { source: createTestImage("c") };
     sync();
     state.value = undefined; // while c is being encoded
     sync();
@@ -252,7 +252,7 @@ describe("blobController", () => {
   });
 
   it("should keep uploading frames when the version changes on every sync", async () => {
-    const video = createImage("f1");
+    const video = createTestImage("f1");
     const state = { value: { source: video, version: 1 } };
     const { receive, respond, setURL } = setup(state);
     for (const frame of [2, 3, 4, 5]) {
@@ -271,7 +271,7 @@ describe("blobController", () => {
 
   it("should not retry when encoding failed", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const image = createImage("broken");
+    const image = createTestImage("broken");
     const state = { value: { source: image, version: 1 } };
     const { receive, sync } = setup(state);
     expect(await receive()).toBeUndefined();

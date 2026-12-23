@@ -1,4 +1,5 @@
 import defineUI, { type UIProtocolInit } from "../svelte/defineUI";
+import replaceSlot from "../replaceSlot";
 
 type Falsy = undefined | null | false;
 /**
@@ -24,20 +25,9 @@ export default function ifController<T>(
       if (previous === !!next) {
         return;
       }
-      const children = next ? whenTruthy(ref as { value: T }) : whenFalsy();
+      const ui = next ? whenTruthy(ref as { value: T }) : whenFalsy();
       previous = !!next;
-      const previousLength = this.slots!.children.length;
-
-      for (let i = 0; i < Math.min(children.length, previousLength); i++) {
-        patch.replacements.push({ ...children[i], index: i });
-      }
-      if (children.length < previousLength) {
-        patch.truncate.children = children.length;
-      } else {
-        for (let i = previousLength; i < children.length; i++) {
-          patch.appends.push(children[i]);
-        }
-      }
+      replaceSlot(patch, this, ui);
     },
   });
 }

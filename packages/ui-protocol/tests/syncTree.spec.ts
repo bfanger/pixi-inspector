@@ -237,16 +237,16 @@ describe("syncTree()", () => {
       sync(patch) {
         patch.appends.push(
           {
-            ...createButton("static"),
+            ...createTestButton("static"),
             sync(patch) {
               patch.props = { label: "dynamic" };
             },
           },
           {
             component: "Fragment",
-            children: [createButton("existing")],
+            children: [createTestButton("existing")],
             sync(patch) {
-              patch.appends.push(createButton("appended"));
+              patch.appends.push(createTestButton("appended"));
             },
           },
         );
@@ -351,10 +351,10 @@ describe("syncTree()", () => {
       sync(patch) {
         patch.appends.push({
           component: "Fragment",
-          children: [createButton("old")],
+          children: [createTestButton("old")],
           sync(patch) {
             patch.replacements.push({
-              ...createButton("replaced"),
+              ...createTestButton("replaced"),
               index: 0,
             });
           },
@@ -421,8 +421,8 @@ describe("syncTree()", () => {
         patch.appends.push({
           component: "Fragment",
           slots: {
-            children: [createButton("kept"), createButton("truncated")],
-            removed: [createButton("removed")],
+            children: [createTestButton("kept"), createTestButton("truncated")],
+            removed: [createTestButton("removed")],
           },
           sync(patch) {
             patch.truncate = { children: 1, removed: null };
@@ -555,7 +555,7 @@ describe("syncTree()", () => {
   });
 
   it("should not mutate the init props in the initial sync", () => {
-    const init = createButton("static");
+    const init = createTestButton("static");
     const tree: TreeControllerNode = {
       slots: { children: [] },
       sync(patch) {
@@ -592,7 +592,7 @@ describe("syncTree()", () => {
       slots: { children: [] },
       sync(patch) {
         patch.appends.push({
-          ...createButton("static"),
+          ...createTestButton("static"),
           sync(patch) {
             patch.props.label = undefined;
           },
@@ -604,6 +604,6 @@ describe("syncTree()", () => {
   });
 });
 
-function createButton(label: string): TreeInit {
+function createTestButton(label: string): TreeInit {
   return { component: "Button", props: { label } };
 }
