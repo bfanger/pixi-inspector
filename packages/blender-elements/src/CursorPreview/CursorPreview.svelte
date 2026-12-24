@@ -33,8 +33,8 @@
     top: 16px;
     left: 12px;
 
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: 48px;
 
     backface-visibility: hidden;
   }

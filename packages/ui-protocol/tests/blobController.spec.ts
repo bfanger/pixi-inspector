@@ -22,7 +22,11 @@ function createTestImage(name: string) {
 }
 
 class TestCanvas {
+  static size?: [number, number];
   image?: TestImage;
+  constructor(width: number, height: number) {
+    TestCanvas.size = [width, height];
+  }
   getContext() {
     return {
       drawImage: (image: TestImage) => {
@@ -54,7 +58,8 @@ function dataURL(name: string) {
 describe("blobController", () => {
   let request: BlobRequest;
   let syncTarget: string | undefined = "root";
-  const setURL = vi.fn<(src: string) => string | undefined>(() => syncTarget);
+  const setURL = vi.fn<Parameters<typeof blobController>[1]>(() => syncTarget);
+  const receivedURLs = () => setURL.mock.calls.map(([src]) => src);
   const rootSync = vi.fn();
   const display = createTestDisplayTree();
   const root = rootController(() => [blobController(() => request, setURL)], {
@@ -141,7 +146,7 @@ describe("blobController", () => {
   it("should use the result of the callback as sync target", async () => {
     syncTarget = undefined;
     respond("blob:b");
-    expect(setURL.mock.calls).toEqual([["blob:b"]]);
+    expect(receivedURLs()).toEqual(["blob:b"]);
     expect(rootSync).not.toHaveBeenCalled();
 
     request = { source: createTestImage("c") };
@@ -150,7 +155,7 @@ describe("blobController", () => {
     rootSync.mockClear();
     syncTarget = "root";
     respond("blob:c");
-    expect(setURL.mock.calls).toEqual([["blob:b"], ["blob:c"]]);
+    expect(receivedURLs()).toEqual(["blob:b", "blob:c"]);
     expect(rootSync).toHaveBeenCalledTimes(1);
   });
 
@@ -169,7 +174,7 @@ describe("blobController", () => {
       respond(`blob:d${version}`);
       expect(blobURL.props.revoke).toEqual([`blob:d${version - 1}`]);
     }
-    expect(setURL.mock.calls).toEqual([["blob:d1"], ["blob:d2"], ["blob:d3"]]);
+    expect(receivedURLs()).toEqual(["blob:d1", "blob:d2", "blob:d3"]);
     expect(await receive()).toBeUndefined();
   });
 
@@ -185,8 +190,44 @@ describe("blobController", () => {
     expect(setURL).not.toHaveBeenCalled();
     expect(blobURL.props.revoke).toEqual(["blob:e"]);
     respond("blob:f");
-    expect(setURL.mock.calls).toEqual([["blob:f"]]);
+    expect(receivedURLs()).toEqual(["blob:f"]);
     expect(blobURL.props.revoke).toEqual(["blob:d3"]);
+  });
+
+  it("should pass the source that belongs to the url", async () => {
+    const source = createTestImage("s1");
+    request = { source };
+    sync();
+    await receive();
+    request = { source: createTestImage("s2") };
+    sync(); // s2 is requested before the url of s1 arrived
+    respond("blob:s1");
+    expect(setURL.mock.calls).toEqual([["blob:s1", source]]);
+    expect(setURL.mock.calls[0][1]).toBe(source);
+    await receive();
+    respond("blob:f");
+  });
+
+  it.each([
+    ["VideoFrame", { displayWidth: 4, displayHeight: 3 }],
+    [
+      "SVGImageElement",
+      {
+        href: {},
+        width: { baseVal: { value: 4 } },
+        height: { baseVal: { value: 3 } },
+      },
+    ],
+  ])("should use the size of a %s", async (name, size) => {
+    request = { source: { name, ...size } as unknown as CanvasImageSource };
+    sync();
+    expect(await receive()).toBe(dataURL(name));
+    expect(TestCanvas.size).toEqual([4, 3]);
+    respond(`blob:${name}`);
+    request = { source: createTestImage("f") };
+    sync();
+    await receive();
+    respond("blob:f");
   });
 
   const image = createTestImage("g1");
@@ -198,7 +239,7 @@ describe("blobController", () => {
     image.name = "g2";
     request = { source: image, version: 2 }; // Not synced yet
     respond("blob:g1");
-    expect(setURL.mock.calls).toEqual([["blob:g1"]]);
+    expect(receivedURLs()).toEqual(["blob:g1"]);
     sync();
     expect(blobURL.props.revoke).toEqual(["blob:f"]);
   });
@@ -212,7 +253,7 @@ describe("blobController", () => {
       sync();
       expect(blobURL.props.revoke).toEqual([`blob:g${version - 1}`]);
     }
-    expect(setURL.mock.calls).toEqual([["blob:g2"], ["blob:g3"], ["blob:g4"]]);
+    expect(receivedURLs()).toEqual(["blob:g2", "blob:g3", "blob:g4"]);
     expect(await receive()).toBe(dataURL("g5"));
   });
 
@@ -243,11 +284,11 @@ describe("blobController", () => {
       expect(await receive()).toBe(dataURL(`frame${frame - 1}`));
       respond(`blob:frame${frame - 1}`);
     }
-    expect(setURL.mock.calls).toEqual([
-      ["blob:frame1"],
-      ["blob:frame2"],
-      ["blob:frame3"],
-      ["blob:frame4"],
+    expect(receivedURLs()).toEqual([
+      "blob:frame1",
+      "blob:frame2",
+      "blob:frame3",
+      "blob:frame4",
     ]);
     expect(await receive()).toBe(dataURL("frame5"));
   });

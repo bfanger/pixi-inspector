@@ -200,8 +200,10 @@ export default function pixiTreeView(
           (ref) => [
             blobController(
               () => ref.value,
-              (url) => {
-                ref.value.src = url;
+              (url, source) => {
+                if (preview?.source === source) {
+                  preview.src = url;
+                }
                 return "cursorPreview";
               },
             ),

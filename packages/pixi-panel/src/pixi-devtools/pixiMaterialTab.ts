@@ -1,9 +1,7 @@
 import type { Textures } from "phaser";
 import type { Texture as Pixi8Texture } from "pixi.js";
 import ifController from "ui-protocol/src/controllers/ifController";
-import blobController, {
-  type BlobSource,
-} from "ui-protocol/src/controllers/blobController";
+import blobController from "ui-protocol/src/controllers/blobController";
 import defineUI from "ui-protocol/src/svelte/defineUI";
 
 type Emitter = {
@@ -12,7 +10,7 @@ type Emitter = {
 };
 type Pixi7Texture = {
   baseTexture: Emitter & {
-    resource?: { source?: BlobSource };
+    resource?: { source?: Blob | CanvasImageSource };
   };
 };
 
@@ -24,7 +22,8 @@ const win = window as {
 
 export default function pixiMaterialTab() {
   let previousNode: object | undefined;
-  let previousImage: BlobSource | undefined;
+  let previousImage: Blob | CanvasImageSource | undefined;
+  let nodeImages = new WeakSet<object>(); // images used by the selected node
   let src: string | undefined;
 
   let watched: Emitter | undefined;
@@ -53,7 +52,7 @@ export default function pixiMaterialTab() {
     sync() {
       const node = win.$pixi;
       const texture = node?.texture;
-      let image: BlobSource | undefined;
+      let image: Blob | CanvasImageSource | undefined;
       let emitter: Emitter | undefined;
       if (texture && "source" in texture) {
         const source = texture.source;
@@ -76,6 +75,12 @@ export default function pixiMaterialTab() {
         watched = emitter;
         cancelWatch = emitter && listenForChanges(emitter);
       }
+      if (node !== previousNode) {
+        nodeImages = new WeakSet();
+      }
+      if (image) {
+        nodeImages.add(image);
+      }
       previousNode = node;
       previousImage = image;
     },
@@ -89,8 +94,9 @@ export default function pixiMaterialTab() {
             }
           );
         },
-        (url) => {
-          src = url;
+        (url, source) => {
+          // When another node was selected, the previous url is revoked but the new one is not available yet
+          src = nodeImages.has(source) ? url : undefined;
           return "material";
         },
       ),

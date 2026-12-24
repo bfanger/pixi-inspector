@@ -1,12 +1,9 @@
 import defineUI from "../svelte/defineUI";
 
-export type BlobSource =
-  | Blob
-  | ImageBitmap
-  | HTMLImageElement
-  | HTMLCanvasElement
-  | HTMLVideoElement
-  | OffscreenCanvas;
+type BlobRequest = {
+  source: Blob | CanvasImageSource;
+  version?: number;
+};
 
 let autoId = 0;
 
@@ -14,23 +11,23 @@ let autoId = 0;
  * Transfer a file or image from the inspected page to DevTools panel.
  */
 export default function blobController(
-  getValue: () => { source: BlobSource; version?: number } | undefined,
-  setURL: (src: string) => string | undefined,
+  getValue: () => BlobRequest | undefined,
+  setURL: (src: string, source: BlobRequest["source"]) => string | undefined,
 ) {
   let active:
     | {
-        request: { source: BlobSource; version?: number };
+        request: BlobRequest;
         id?: string; // assigned when dataUrl is prepared
         dataUrl?: string; // send during sync
       }
     | undefined;
   let busy = false; // serialize encoding & drawing.
-  let uploadedId: string | undefined; // latest upload sent to the panel
+  let uploaded: { id: string; source: BlobRequest["source"] } | undefined; // latest upload sent to the panel
   let lastUrl: string | undefined;
   const revoke: string[] = [];
   let tick = true;
 
-  async function prepare(request: { source: BlobSource; version?: number }) {
+  async function prepare(request: BlobRequest) {
     let blob: Blob;
     if (request.source instanceof Blob) {
       blob = request.source;
@@ -69,7 +66,7 @@ export default function blobController(
         active = undefined; // Drop the result of an encode that is no longer requested
       }
       if (active?.id && active.dataUrl) {
-        uploadedId = active.id;
+        uploaded = { id: active.id, source: active.request.source };
         patch.props.upload = { id: active.id, dataUrl: active.dataUrl };
         patch.props.revoke = revoke.splice(0);
         active.dataUrl = undefined;
@@ -86,7 +83,7 @@ export default function blobController(
     },
     events: {
       setURL(id, src) {
-        if (id !== uploadedId) {
+        if (id !== uploaded?.id) {
           revoke.push(src);
           return undefined;
         }
@@ -94,7 +91,7 @@ export default function blobController(
           revoke.push(lastUrl);
         }
         lastUrl = src;
-        return setURL(src);
+        return setURL(src, uploaded.source);
       },
       check() {
         return undefined;
@@ -103,7 +100,7 @@ export default function blobController(
   });
 }
 
-async function draw(source: Exclude<BlobSource, Blob>) {
+async function draw(source: CanvasImageSource) {
   if ("convertToBlob" in source) {
     return await source.convertToBlob({ type: "image/webp", quality: 1 });
   }
@@ -112,15 +109,19 @@ async function draw(source: Exclude<BlobSource, Blob>) {
       ? [source.naturalWidth, source.naturalHeight]
       : "videoWidth" in source
         ? [source.videoWidth, source.videoHeight]
-        : [source.width, source.height];
+        : "displayWidth" in source
+          ? [source.displayWidth, source.displayHeight] // VideoFrame
+          : "href" in source
+            ? [source.width.baseVal.value, source.height.baseVal.value] // SVGImageElement
+            : [source.width, source.height];
   const canvas = new OffscreenCanvas(width, height);
   canvas.getContext("2d")!.drawImage(source, 0, 0);
   return await canvas.convertToBlob({ type: "image/webp", quality: 1 });
 }
 
 function isRequestEqual(
-  a: { source: BlobSource; version?: number } | undefined,
-  b: { source: BlobSource; version?: number } | undefined,
+  a: BlobRequest | undefined,
+  b: BlobRequest | undefined,
 ) {
   return a?.source === b?.source && a?.version === b?.version;
 }
