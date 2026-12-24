@@ -13,7 +13,6 @@ export default function errorBoundaryController(child: () => UIProtocolInit) {
         restored = value;
       },
     },
-    children: [child()],
     sync(patch) {
       if (remove) {
         patch.truncate.children = 0;
@@ -24,5 +23,6 @@ export default function errorBoundaryController(child: () => UIProtocolInit) {
         restored = 0;
       }
     },
+    children: [child()],
   });
 }

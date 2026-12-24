@@ -12,6 +12,7 @@ export default function rootController(
   },
 ): TreeControllerNode {
   return {
+    id: "root",
     slots: { children: [] },
     sync(patch) {
       if (this.slots!.children.length === 0) {

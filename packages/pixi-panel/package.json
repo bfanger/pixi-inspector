@@ -4,14 +4,13 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail \"npm:dev:*\"",
-    "dev:connect": "esbuild --bundle src/ui-connect/ui-connect.ts --watch --outfile=./build/ui-connect.txt",
-    "dev:legacy": "esbuild --bundle src/pixi-devtools/ui-legacy.ts --watch --outfile=./build/ui-legacy.txt",
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:connect": "esbuild --bundle src/ui-connect/ui-connect.ts --watch=forever --outfile=./build/ui-connect.txt",
+    "dev:legacy": "esbuild --bundle src/pixi-devtools/ui-legacy.ts --watch=forever --outfile=./build/ui-legacy.txt",
     "prebuild": "esbuild --bundle src/ui-connect/ui-connect.ts --outfile=./build/ui-connect.txt && esbuild --bundle src/pixi-devtools/ui-legacy.ts --outfile=./build/ui-legacy.txt"
   },
   "devDependencies": {
     "blender-elements": "workspace:*",
-    "concurrently": "^10.1.0",
     "esbuild": "^0.28.2",
     "phaser": "^4.3.0",
     "pixi.js": "^8.24.0",

@@ -203,17 +203,28 @@ export function applyEvent(
   const node = lookupNode(tree, event.path);
   try {
     const handler = node.events?.[event.type];
-    let syncParents: number | void = undefined;
+    let syncTarget: string | null | void = undefined;
     if (handler) {
       const listener = typeof handler === "function" ? handler : handler[0];
-      syncParents = listener.apply(node, event.args);
+      syncTarget = listener.apply(node, event.args);
     }
-    if (syncParents === undefined) {
-      syncParents = 0;
-    } else if (syncParents === Infinity) {
-      syncParents = event.path.length;
+    let path = event.path;
+    if (typeof syncTarget === "string") {
+      const parents = event.path
+        .map((_, depth) => event.path.slice(0, depth))
+        .filter((parentPath) => lookupNode(tree, parentPath).id === syncTarget);
+      if (parents.length === 1) {
+        path = parents[0];
+      } else if (parents.length === 0) {
+        console.warn(
+          `${event.type}: No parent with id "${syncTarget}" found for ${formatPath(event.path)}`,
+        );
+      } else {
+        console.warn(
+          `${event.type}: Multiple parents with id "${syncTarget}" found for ${formatPath(event.path)}`,
+        );
+      }
     }
-    const path = event.path.slice(0, event.path.length - syncParents);
     return syncTree(tree, path, patch);
   } catch (err) {
     console.warn(err);

@@ -48,35 +48,8 @@ export default function pixiMaterialTab() {
   }
 
   return defineUI({
+    id: "material",
     component: "Fragment",
-    children: [
-      blobController(
-        () => {
-          return (
-            previousImage && {
-              source: previousImage,
-              version: resolveMeta(previousImage).version,
-            }
-          );
-        },
-        (url) => {
-          src = url;
-          return 1;
-        },
-      ),
-      ifController(
-        () => src,
-        (srcRef) => [
-          {
-            component: "ImageViewer",
-            sync(patch) {
-              patch.props.src = srcRef.value;
-              patch.props.id = previousNode && resolveMeta(previousNode).id;
-            },
-          },
-        ],
-      ),
-    ],
     sync() {
       const node = win.$pixi;
       const texture = node?.texture;
@@ -106,6 +79,34 @@ export default function pixiMaterialTab() {
       previousNode = node;
       previousImage = image;
     },
+    children: [
+      blobController(
+        () => {
+          return (
+            previousImage && {
+              source: previousImage,
+              version: resolveMeta(previousImage).version,
+            }
+          );
+        },
+        (url) => {
+          src = url;
+          return "material";
+        },
+      ),
+      ifController(
+        () => src,
+        (srcRef) => [
+          {
+            component: "ImageViewer",
+            sync(patch) {
+              patch.props.src = srcRef.value;
+              patch.props.id = previousNode && resolveMeta(previousNode).id;
+            },
+          },
+        ],
+      ),
+    ],
   });
 }
 

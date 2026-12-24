@@ -5,6 +5,8 @@ type TreeViewRowInit = Extract<UIProtocolInit, { component: "TreeViewRow" }>;
 type TreeViewRowProps = NonNullable<TreeViewRowInit["props"]>;
 
 type Options<T extends WeakKey> = {
+  /** Return this id from the callbacks & slots to sync all visible rows */
+  id: string;
   buffer: number;
   jumpToRef?: { key: T | undefined };
   focusRef?: { key: T | undefined };
@@ -14,11 +16,11 @@ type Options<T extends WeakKey> = {
   getIndex: (parent: T, key: T) => number;
   getInitialExpanded?: (key: T, parents: T[]) => boolean;
   syncProps: (key: T, props: TreeViewRowProps, parents: T[]) => void;
-  activate?: (key: T) => number | undefined;
-  ondblclick?: (key: T) => number | undefined;
-  onmouseenter?: (key: T) => number | undefined;
-  onmouseleave?: (key: T) => number | undefined;
-  onkeydown?: (key: T, event: { key: string }) => number | undefined;
+  activate?: (key: T) => string | undefined;
+  ondblclick?: (key: T) => string | undefined;
+  onmouseenter?: (key: T) => string | undefined;
+  onmouseleave?: (key: T) => string | undefined;
+  onkeydown?: (key: T, event: { key: string }) => string | undefined;
   initSlots?: (
     key: T,
     parents: T[],
@@ -28,6 +30,7 @@ export default function treeViewController<T extends WeakKey>(
   options: Options<T>,
 ) {
   const {
+    id,
     rootRef,
     getNestedCount,
     getNestedKey,
@@ -165,7 +168,7 @@ export default function treeViewController<T extends WeakKey>(
     return { total, keys };
   }
 
-  return virtualListController({
+  const virtualList = virtualListController({
     ...props,
     itemSize: 20,
     variant: "striped",
@@ -185,10 +188,10 @@ export default function treeViewController<T extends WeakKey>(
           onmouseleave: () => onmouseleave?.(key),
           setExpanded(value) {
             expanded.set(key, value);
-            return 1;
+            return id;
           },
           onkeydown(event) {
-            let updateDepth = onkeydown?.(key, event);
+            let syncTarget = onkeydown?.(key, event);
             const parents = parentsStore.get(key);
             if (!parents) {
               return;
@@ -218,7 +221,7 @@ export default function treeViewController<T extends WeakKey>(
             } else if (event.key === "ArrowLeft") {
               if (parents !== undefined && getExpanded(key, parents)) {
                 expanded.set(key, false);
-                return 1;
+                return id;
               } else {
                 targetKey = parent;
               }
@@ -229,7 +232,7 @@ export default function treeViewController<T extends WeakKey>(
                 getExpanded(key, parents) === false
               ) {
                 expanded.set(key, true);
-                return 1;
+                return id;
               } else if (getNestedCount(key) > 0) {
                 targetKey = getNestedKey(key, 0);
               }
@@ -237,10 +240,10 @@ export default function treeViewController<T extends WeakKey>(
             if (targetKey && targetKey !== rootRef.value) {
               focusRef.key = targetKey;
               jumpToRef.key = targetKey;
-              activate?.(targetKey);
-              updateDepth ??= 1;
+              const activated = activate?.(targetKey);
+              syncTarget ??= activated ?? id;
             }
-            return updateDepth;
+            return syncTarget;
           },
         },
         sync(patch) {
@@ -257,4 +260,5 @@ export default function treeViewController<T extends WeakKey>(
       });
     },
   });
+  return defineUI({ id, ...virtualList });
 }

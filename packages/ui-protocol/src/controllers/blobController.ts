@@ -15,7 +15,7 @@ let autoId = 0;
  */
 export default function blobController(
   getValue: () => { source: BlobSource; version?: number } | undefined,
-  setURL: (src: string) => number,
+  setURL: (src: string) => string | undefined,
 ) {
   let active:
     | {
@@ -88,7 +88,7 @@ export default function blobController(
       setURL(id, src) {
         if (id !== uploadedId) {
           revoke.push(src);
-          return 0;
+          return undefined;
         }
         if (lastUrl) {
           revoke.push(lastUrl);
@@ -97,7 +97,7 @@ export default function blobController(
         return setURL(src);
       },
       check() {
-        return 0;
+        return undefined;
       },
     },
   });

@@ -72,6 +72,7 @@ export function initLegacyUI(): UIProtocolInit[] {
         ],
         children: [
           {
+            id: "panels",
             component: "SplitPanels",
             sync(patch) {
               patch.props.direction = direction;
@@ -87,6 +88,7 @@ export function initLegacyUI(): UIProtocolInit[] {
             },
             children: [
               {
+                id: "sceneGraph",
                 component: "SplitPanel",
                 props: { minWidth: 200, minHeight: 80, size: 2 },
                 children: initSceneGraph(),
@@ -99,7 +101,12 @@ export function initLegacyUI(): UIProtocolInit[] {
                   maxHeight: 680,
                   size: 3,
                 },
-                children: [instructionsFallback(propertyTabs)],
+                children: [
+                  refreshController({
+                    interval: 200,
+                    children: [instructionsFallback(propertyTabs)],
+                  }),
+                ],
               },
             ],
           },
@@ -114,54 +121,54 @@ function initSceneGraph(): UIProtocolInit[] {
   let previous$pixi: any = win.$pixi;
   return [
     refreshController({
-      depth: 1,
       interval: 1_000,
       sync(patch) {
         patch.props.interval = queryRef.value.length === 0 ? 1_000 : 5_000;
       },
-    }),
-    {
-      component: "Region",
-      slots: {
-        toolbar: [
-          {
-            component: "Box",
-            props: { padding: 8 },
-            children: [
+      children: [
+        {
+          component: "Region",
+          slots: {
+            toolbar: [
               {
-                component: "SearchInput",
-                props: { placeholder: "Search" },
-                getValue: () => queryRef.value,
-                events: {
-                  setValue: [
-                    (value) => {
-                      queryRef.value = value;
-                      return 3;
+                component: "Box",
+                props: { padding: 8 },
+                children: [
+                  {
+                    component: "SearchInput",
+                    props: { placeholder: "Search" },
+                    getValue: () => queryRef.value,
+                    events: {
+                      setValue: [
+                        (value) => {
+                          queryRef.value = value;
+                          return "sceneGraph";
+                        },
+                        { debounce: 300 },
+                      ],
+                      onclear() {
+                        queryRef.value = "";
+                        return "sceneGraph";
+                      },
                     },
-                    { debounce: 300 },
-                  ],
-                  onclear() {
-                    queryRef.value = "";
-                    return 3;
                   },
-                },
+                  refreshController({
+                    interval: 100,
+                    sync() {
+                      previous$pixi = win.$pixi;
+                    },
+                    refresh() {
+                      return previous$pixi !== win.$pixi ? "panels" : undefined;
+                    },
+                  }),
+                ],
               },
-              refreshController({
-                interval: 100,
-                refresh() {
-                  if (previous$pixi !== win.$pixi) {
-                    previous$pixi = win.$pixi;
-                    return 4;
-                  }
-                  return 0;
-                },
-              }),
             ],
+            children: [pixiTreeView(legacy, queryRef)],
           },
-        ],
-        children: [pixiTreeView(legacy, queryRef)],
-      },
-    },
+        },
+      ],
+    }),
   ];
 }
 
@@ -265,12 +272,31 @@ function propertyTabs(): UIProtocolInit[] {
     };
   }
   return [
-    refreshController({
-      interval: 200,
-      depth: 1,
-    }),
     {
       component: "Tabs",
+      events: {
+        setActive(tab) {
+          preferredTab = tab as TabKey;
+          detect();
+        },
+      },
+      sync(patch) {
+        const nextApp = legacy.app();
+        const nextTexture = win.$pixi?.texture;
+        if (
+          previous$pixi === win.$pixi &&
+          appRef.value === nextApp &&
+          !previousTexture === !nextTexture
+        ) {
+          return;
+        }
+        appRef.value = nextApp;
+        previous$pixi = win.$pixi;
+        previousTexture = nextTexture;
+        detect();
+        patch.props.tabs = enabledTabs();
+        patch.props.active = activeTab;
+      },
       children: [
         ifController(
           () => activeTab,
@@ -306,29 +332,6 @@ function propertyTabs(): UIProtocolInit[] {
           ],
         ),
       ],
-      events: {
-        setActive(tab) {
-          preferredTab = tab as TabKey;
-          detect();
-        },
-      },
-      sync(patch) {
-        const nextApp = legacy.app();
-        const nextTexture = win.$pixi?.texture;
-        if (
-          previous$pixi === win.$pixi &&
-          appRef.value === nextApp &&
-          !previousTexture === !nextTexture
-        ) {
-          return;
-        }
-        appRef.value = nextApp;
-        previous$pixi = win.$pixi;
-        previousTexture = nextTexture;
-        detect();
-        patch.props.tabs = enabledTabs();
-        patch.props.active = activeTab;
-      },
     },
   ];
 }
@@ -350,17 +353,15 @@ function initPatch(ref: { value: keyof typeof patches }): UIProtocolInit[] {
     return [
       refreshController({
         interval: 250,
-        depth: 1,
-        children: [
-          {
-            component: "Warning",
-            props: { message: "Attempting to patch..." },
-          },
-        ],
+        syncTarget: "root", // re-evaluate if the patch is still needed
         sync() {
           patches[ref.value].fn();
         },
       }),
+      {
+        component: "Warning",
+        props: { message: "Attempting to patch..." },
+      },
     ];
   }
   return [
@@ -379,7 +380,7 @@ function initPatch(ref: { value: keyof typeof patches }): UIProtocolInit[] {
             onclick() {
               patches[ref.value].fn();
               session.set(`pixi:patch:${ref.value}`, true);
-              return Infinity;
+              return "root";
             },
           },
         },

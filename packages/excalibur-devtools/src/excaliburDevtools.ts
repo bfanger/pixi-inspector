@@ -15,9 +15,8 @@ export default function excaliburDevtools(engine: Engine) {
     rootController(() => [
       refreshController({
         interval: 1000,
-        depth: 1,
+        children: [excaliburPanel(engine)],
       }),
-      excaliburPanel(engine),
     ]),
   );
 

@@ -4,6 +4,7 @@ export type TreeNode = TreeControllerNode | TreeDisplayNode;
  * TreeNode inside the inspected page, connected to an game entity or a property of an entity
  */
 export type TreeControllerNode = {
+  id?: string;
   sync?: (patch: TreePatch) => void;
   setValue?: (value: TreeValue) => void;
   events?: Record<
@@ -53,13 +54,13 @@ export type TreeObjectValue = {
 };
 type TreeArrayValue = TreeValue[];
 /**
- * By default, an event syncs the node it fired on.
- * Return a number from the handler to expands the scope: 1 = parent, 2 = grandparent, etc.
+ * By default, an event syncs the node it fired on and everything inside it.
+ * Return an id from the handler to sync the parent with that id.
  */
 export type TreeEventHandler = (
   this: TreeControllerNode,
   ...args: TreeValue[]
-) => number | void;
+) => string | void;
 
 /**
  * A path into the tree structure bases on depth & index.
@@ -92,6 +93,7 @@ export type TreeEventOptions = {
 
 export type TreeInit = {
   component: string;
+  id?: string; // allows nested nodes to use this node as sync target
   props?: TreeObjectValue;
   value?: TreeValue;
   getValue?: () => TreeValue; // when defined, is used to create initial value and is injected into the sync

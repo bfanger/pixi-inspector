@@ -53,6 +53,30 @@ This `syncTree()` creates a patch in the UI protocol format and updates the virt
 The patch that was created is received by the DevTools panel and is applied to the virtual tree in the DevTools panel `applyPatch()`.
 During this process the actual UI is also created and updated.
 
+### Sync targets
+
+An event syncs the node it was fired on and everything inside it.
+To sync a larger part of the tree, return the `id` of a parent from the event handler. The root node has the id `"root"`.
+
+```ts
+defineUI({
+  id: "stats",
+  component: "Box",
+  children: [
+    {
+      component: "Button",
+      events: { onclick: () => "stats" }, // sync the Box
+    },
+    refreshController({
+      interval: 1000, // sync the children every second
+      children: [
+        // ...
+      ],
+    }),
+  ],
+});
+```
+
 ## A Remote UI patch
 
 ```json

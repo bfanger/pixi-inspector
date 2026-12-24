@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import blobController from "../src/controllers/blobController";
 import rootController from "../src/controllers/rootController";
 import { applyEvent, applyPatch, applyValues, syncTree } from "../src/tree-fns";
@@ -39,88 +47,68 @@ function sentProps(patch: TreePatchDto) {
   return props;
 }
 
-function setup(state: { value: BlobRequest }, depth = 1) {
-  const setURL = vi.fn<(src: string) => number>(() => depth);
+function dataURL(name: string) {
+  return `data:image/webp;base64,${btoa(name)}`;
+}
+
+describe("blobController", () => {
+  let request: BlobRequest;
+  let syncTarget: string | undefined = "root";
+  const setURL = vi.fn<(src: string) => string | undefined>(() => syncTarget);
   const rootSync = vi.fn();
   const display = createTestDisplayTree();
-  const root = rootController(
-    () => [blobController(() => state.value, setURL)],
-    { sync: rootSync },
-  );
+  const root = rootController(() => [blobController(() => request, setURL)], {
+    sync: rootSync,
+  });
+  applyPatch(display, syncTree(root, [], applyValues(root, [])));
+  const { path, test: blobURL } = display.slots!.children[0];
 
   function sync() {
     const patch = syncTree(root, [], applyValues(root, []));
     applyPatch(display, patch);
     return patch;
   }
-  /** The ids of the received uploads */
-  const ids: string[] = [];
+
+  function dispatch(type: string, args: TreeValue[]) {
+    const event = { path, type, args };
+    const patch = applyEvent(root, event, applyValues(root, []));
+    applyPatch(display, patch);
+    return patch;
+  }
+
+  function lastUploadId() {
+    return (blobURL.props.upload as { id: string }).id;
+  }
+
   /** Respond to the last upload, unless another id is given */
-  function respond(src: string, id = ids.at(-1)) {
-    const { path } = display.slots!.children[0];
-    const event = { path, type: "setURL", args: [id, src] as TreeValue[] };
-    const patch = applyEvent(root, event, applyValues(root, []));
-    applyPatch(display, patch);
-    return patch;
+  function respond(src: string, id = lastUploadId()) {
+    dispatch("setURL", [id, src]);
   }
-  function check() {
-    const { path } = display.slots!.children[0];
-    const event = { path, type: "check", args: [] };
-    const patch = applyEvent(root, event, applyValues(root, []));
-    applyPatch(display, patch);
-    return patch;
-  }
-  function props() {
-    return display.slots!.children[0].test.props;
-  }
+
   /** Wait for the encoding and return the data url that was sent */
   async function receive() {
     await new Promise((resolve) => setTimeout(resolve, 20));
-    const upload = sentProps(sync()).upload as
-      { id: string; dataUrl: string } | undefined;
-    if (upload) {
-      ids.push(upload.id);
-    }
+    const upload = sentProps(sync()).upload as { dataUrl: string } | undefined;
     return upload?.dataUrl;
   }
-  /** The urls in the last revoke prop */
-  function revoked() {
-    sync();
-    return (props().revoke as string[] | undefined) ?? [];
-  }
-  sync();
-  return {
-    setURL,
-    rootSync,
-    sync,
-    respond,
-    check,
-    receive,
-    revoked,
-    props,
-    ids,
-  };
-}
 
-function dataURL(name: string) {
-  return `data:image/webp;base64,${btoa(name)}`;
-}
-
-describe("blobController", () => {
-  beforeEach(() => {
+  beforeAll(() => {
     vi.stubGlobal("OffscreenCanvas", TestCanvas);
   });
-  afterEach(() => {
+  beforeEach(() => {
+    setURL.mockClear();
+    rootSync.mockClear();
+  });
+  afterAll(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
   it("should upload the image once as data url", async () => {
-    const { sync, receive, setURL, props } = setup({
-      value: { source: createTestImage("a") },
-    });
+    request = { source: createTestImage("a") };
+    sync();
     expect(await receive()).toBe(dataURL("a"));
-    expect(props()).toEqual({
+    expect(blobURL.props).toEqual({
       upload: { id: expect.any(String), dataUrl: dataURL("a") },
       revoke: [],
     });
@@ -132,16 +120,17 @@ describe("blobController", () => {
   });
 
   it("should toggle the value until prepared and upload on check", async () => {
-    const { sync, check } = setup({ value: { source: createTestImage("a") } });
+    request = { source: createTestImage("b") };
     const values = () => sync().value.map(({ value }) => value);
+    expect(values()).toEqual([true]);
     expect(values()).toEqual([false]);
     expect(values()).toEqual([true]);
     await new Promise((resolve) => setTimeout(resolve, 20));
-    const patch = check();
+    const patch = dispatch("check", []);
     expect(patch.value.map(({ value }) => value)).toEqual([true]);
     expect(sentProps(patch).upload).toEqual({
       id: expect.any(String),
-      dataUrl: dataURL("a"),
+      dataUrl: dataURL("b"),
     });
     const next = sync();
     expect(next.replaceProps).toEqual([]);
@@ -149,137 +138,132 @@ describe("blobController", () => {
     expect(next.value.map(({ value }) => value)).toEqual([true]);
   });
 
-  it("should use the result of the callback as sync depth", async () => {
-    for (const depth of [0, 1]) {
-      const { receive, respond, setURL, rootSync } = setup(
-        { value: { source: createTestImage("a") } },
-        depth,
-      );
-      await receive();
-      rootSync.mockClear();
-      respond("blob:a");
-      expect(setURL.mock.calls).toEqual([["blob:a"]]);
-      expect(rootSync).toHaveBeenCalledTimes(depth);
-    }
+  it("should use the result of the callback as sync target", async () => {
+    syncTarget = undefined;
+    respond("blob:b");
+    expect(setURL.mock.calls).toEqual([["blob:b"]]);
+    expect(rootSync).not.toHaveBeenCalled();
+
+    request = { source: createTestImage("c") };
+    sync();
+    await receive();
+    rootSync.mockClear();
+    syncTarget = "root";
+    respond("blob:c");
+    expect(setURL.mock.calls).toEqual([["blob:b"], ["blob:c"]]);
+    expect(rootSync).toHaveBeenCalledTimes(1);
   });
 
   it("should upload a new version and revoke the previous url", async () => {
-    const image = createTestImage("a1");
-    const state = { value: { source: image, version: 1 } };
-    const { receive, respond, setURL, sync, props } = setup(state);
+    const image = createTestImage("d1");
+    request = { source: image, version: 1 };
+    sync();
     await receive();
-    respond("blob:a1");
+    respond("blob:d1");
 
     for (const version of [2, 3]) {
-      image.name = `a${version}`;
-      state.value = { source: image, version };
+      image.name = `d${version}`;
+      request = { source: image, version };
       sync();
-      expect(await receive()).toBe(dataURL(`a${version}`));
-      respond(`blob:a${version}`);
-      expect(props().revoke).toEqual([`blob:a${version - 1}`]);
+      expect(await receive()).toBe(dataURL(`d${version}`));
+      respond(`blob:d${version}`);
+      expect(blobURL.props.revoke).toEqual([`blob:d${version - 1}`]);
     }
-    expect(setURL.mock.calls).toEqual([["blob:a1"], ["blob:a2"], ["blob:a3"]]);
+    expect(setURL.mock.calls).toEqual([["blob:d1"], ["blob:d2"], ["blob:d3"]]);
     expect(await receive()).toBeUndefined();
   });
 
   it("should revoke the url of a previous upload", async () => {
-    const state = { value: { source: createTestImage("a") } };
-    const { receive, respond, setURL, revoked, ids, sync } = setup(state);
-    await receive();
-    state.value = { source: createTestImage("b") };
+    request = { source: createTestImage("e") };
     sync();
-    expect(await receive()).toBe(dataURL("b"));
-    respond("blob:a", ids[0]);
+    await receive();
+    const previousId = lastUploadId();
+    request = { source: createTestImage("f") };
+    sync();
+    expect(await receive()).toBe(dataURL("f"));
+    respond("blob:e", previousId);
     expect(setURL).not.toHaveBeenCalled();
-    respond("blob:b");
-    expect(setURL.mock.calls).toEqual([["blob:b"]]);
-    expect(revoked()).toEqual(["blob:a"]);
+    expect(blobURL.props.revoke).toEqual(["blob:e"]);
+    respond("blob:f");
+    expect(setURL.mock.calls).toEqual([["blob:f"]]);
+    expect(blobURL.props.revoke).toEqual(["blob:d3"]);
   });
 
+  const image = createTestImage("g1");
+
   it("should use the url of the latest upload when a newer version is requested", async () => {
-    const image = createTestImage("a");
-    const state = { value: { source: image, version: 1 } };
-    const { receive, respond, setURL, revoked } = setup(state);
+    request = { source: image, version: 1 };
+    sync();
     await receive();
-    state.value = { source: image, version: 2 }; // Not synced yet
-    respond("blob:a1");
-    expect(setURL.mock.calls).toEqual([["blob:a1"]]);
-    expect(revoked()).toEqual([]);
+    image.name = "g2";
+    request = { source: image, version: 2 }; // Not synced yet
+    respond("blob:g1");
+    expect(setURL.mock.calls).toEqual([["blob:g1"]]);
+    sync();
+    expect(blobURL.props.revoke).toEqual(["blob:f"]);
   });
 
   it("should use the url of each upload while newer versions are requested", async () => {
-    const image = createTestImage("a1");
-    const state = { value: { source: image, version: 1 } };
-    const { receive, respond, setURL, sync, props } = setup(state);
-    await receive();
-    respond("blob:a1");
-
     for (const version of [2, 3, 4]) {
-      image.name = `a${version}`;
-      state.value = { source: image, version };
+      expect(await receive()).toBe(dataURL(`g${version}`));
+      image.name = `g${version + 1}`;
+      request = { source: image, version: version + 1 }; // Changed before the url arrived
+      respond(`blob:g${version}`);
       sync();
-      await receive();
-      state.value = { source: image, version: version + 1 }; // Changed before the url arrived
-      respond(`blob:a${version}`);
-      sync();
-      expect(props().revoke).toEqual([`blob:a${version - 1}`]);
+      expect(blobURL.props.revoke).toEqual([`blob:g${version - 1}`]);
     }
-    expect(setURL.mock.calls).toEqual([
-      ["blob:a1"],
-      ["blob:a2"],
-      ["blob:a3"],
-      ["blob:a4"],
-    ]);
+    expect(setURL.mock.calls).toEqual([["blob:g2"], ["blob:g3"], ["blob:g4"]]);
+    expect(await receive()).toBe(dataURL("g5"));
   });
 
   it("should finish the running encode before starting the next one", async () => {
-    const state: { value: BlobRequest } = {
-      value: { source: createTestImage("a") },
-    };
-    const { receive, sync } = setup(state);
-    state.value = { source: createTestImage("b") }; // while a is being encoded
+    request = { source: createTestImage("h") };
     sync();
-    expect(await receive()).toBe(dataURL("a"));
-    expect(await receive()).toBe(dataURL("b"));
+    request = { source: createTestImage("i") }; // while h is being encoded
+    sync();
+    expect(await receive()).toBe(dataURL("h"));
+    expect(await receive()).toBe(dataURL("i"));
     expect(await receive()).toBeUndefined();
 
-    state.value = { source: createTestImage("c") };
+    request = { source: createTestImage("j") };
     sync();
-    state.value = undefined; // while c is being encoded
+    request = undefined; // while j is being encoded
     sync();
     expect(await receive()).toBeUndefined();
     expect(await receive()).toBeUndefined();
   });
 
   it("should keep uploading frames when the version changes on every sync", async () => {
-    const video = createTestImage("f1");
-    const state = { value: { source: video, version: 1 } };
-    const { receive, respond, setURL } = setup(state);
+    const video = createTestImage("frame1");
+    request = { source: video, version: 1 };
+    sync();
     for (const frame of [2, 3, 4, 5]) {
-      video.name = `f${frame}`;
-      state.value = { source: video, version: frame }; // Next frame while encoding
-      expect(await receive()).toBe(dataURL(`f${frame - 1}`));
-      respond(`blob:f${frame - 1}`);
+      video.name = `frame${frame}`;
+      request = { source: video, version: frame }; // Next frame while encoding
+      expect(await receive()).toBe(dataURL(`frame${frame - 1}`));
+      respond(`blob:frame${frame - 1}`);
     }
     expect(setURL.mock.calls).toEqual([
-      ["blob:f1"],
-      ["blob:f2"],
-      ["blob:f3"],
-      ["blob:f4"],
+      ["blob:frame1"],
+      ["blob:frame2"],
+      ["blob:frame3"],
+      ["blob:frame4"],
     ]);
+    expect(await receive()).toBe(dataURL("frame5"));
   });
 
   it("should not retry when encoding failed", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const image = createTestImage("broken");
-    const state = { value: { source: image, version: 1 } };
-    const { receive, sync } = setup(state);
+    const broken = createTestImage("broken");
+    request = { source: broken, version: 1 };
+    sync();
     expect(await receive()).toBeUndefined();
-    expect(warn).toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
     expect(await receive()).toBeUndefined();
+    expect(warn).toHaveBeenCalledTimes(1);
 
-    image.name = "fixed";
-    state.value = { source: image, version: 2 };
+    broken.name = "fixed";
+    request = { source: broken, version: 2 };
     sync();
     expect(await receive()).toBe(dataURL("fixed"));
   });

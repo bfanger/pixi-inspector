@@ -23,6 +23,8 @@ The extension only runs in the latest desktop Chrome and Firefox, so use modern 
 
 ## Formatting
 
+In UI inits (`defineUI({...})`, `refreshController({...})`, etc.) place `id` as first property and `children` as the last property when they are specified.
+
 When writing or editing code try to follow Prettier formatting rules using the default prettier settings.
 
 ## Linting

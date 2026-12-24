@@ -4,13 +4,12 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "node build.js && concurrently --kill-others \"npm:dev:*\"",
-    "dev:web-ext": "web-ext run --source-dir build --url http://localhost:5173/pixi8 --devtools --firefox-profile ./profile --keep-profile-changes",
+    "dev": "node build.js && pnpm run \"/^dev:/\"",
+    "dev:web-ext": "web-ext run --source-dir build --url http://localhost:5173/pixi8 --devtools --firefox-profile ./profile --keep-profile-changes && exit 1",
     "dev:esbuild": "node build.js --watch",
     "build": "node build.js && web-ext lint --source-dir build && web-ext build --source-dir build --overwrite-dest && git archive main --format zip > web-ext-artifacts/source.zip"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0",
     "esbuild": "^0.28.2",
     "esbuild-svelte": "^0.9.5",
     "pixi-panel": "workspace:*",

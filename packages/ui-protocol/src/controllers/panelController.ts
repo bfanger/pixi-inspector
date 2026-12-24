@@ -21,7 +21,6 @@ export default function panelController(
       expanded,
       content,
     },
-    children: [],
     events: {
       setContent(value) {
         content = value;
@@ -40,5 +39,6 @@ export default function panelController(
         patch.props.content = false;
       }
     },
+    children: [],
   });
 }

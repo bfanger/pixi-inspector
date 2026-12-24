@@ -16,7 +16,6 @@ export default function ifController<T>(
 
   return defineUI({
     component: "Fragment",
-    children: [],
     sync(patch) {
       const next = getValue();
       if (next) {
@@ -29,5 +28,6 @@ export default function ifController<T>(
       previous = !!next;
       replaceSlot(patch, this, ui);
     },
+    children: [],
   });
 }

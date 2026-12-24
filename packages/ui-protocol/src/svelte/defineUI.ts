@@ -27,15 +27,21 @@ type InitEvents<T extends AnyProps> = {
         : T[K] extends ((...args: any[]) => any) | undefined
           ? K
           : never
-  ]: T[K] | [T[K], TreeEventOptions];
+  ]: T[K] extends ((...args: infer TArgs) => any) | undefined
+    ? | ((...args: TArgs) => string | void)
+      | [(...args: TArgs) => string | void, TreeEventOptions]
+    : never;
 } & {
-  setValue?: T extends { setValue?: infer TSetValue }
-    ? TSetValue | [TSetValue, TreeEventOptions]
+  setValue?: T extends { setValue?: (...args: infer TArgs) => any }
+    ? | ((...args: TArgs) => string | void)
+      | [(...args: TArgs) => string | void, TreeEventOptions]
     : never;
 };
 
 export type Init<TComponent extends string, TProps extends AnyProps> = {
   component: TComponent;
+  /** Allows nested nodes to use this node as sync target */
+  id?: string;
   props?: InitProps<TProps>;
   events?: InitEvents<TProps>;
   children?: TProps extends { children?: Snippet } ? UIProtocolInit[] : never;

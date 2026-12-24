@@ -9,7 +9,6 @@ export default function switchController<T extends string>(
 
   return defineUI({
     component: "Fragment",
-    children: [],
     sync(patch) {
       const current = selected();
       if (current === previous) {
@@ -20,5 +19,6 @@ export default function switchController<T extends string>(
       previous = current;
       replaceSlot(patch, this, ui);
     },
+    children: [],
   });
 }

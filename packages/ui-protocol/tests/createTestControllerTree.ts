@@ -13,7 +13,9 @@ export function createTestControllerTree() {
     sync(patch) {
       const player = game.player;
       if (this.slots!.children.length === 0) {
-        patch.appends.push(refreshController({ interval: 500, depth: 1 }));
+        patch.appends.push(
+          refreshController({ interval: 500, syncTarget: "root" }),
+        );
       }
       if (player && this.slots!.children.length <= 1) {
         patch.appends.push(
@@ -44,7 +46,7 @@ export function createTestControllerTree() {
                 } else {
                   player.x += 10;
                 }
-                return 1;
+                return "root";
               },
             },
           },

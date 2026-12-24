@@ -11,7 +11,6 @@ export default function forEachController<T>(
   let previous: T[] = [];
   return defineUI({
     component: "Fragment",
-    children: [],
     sync(patch) {
       const next = all().slice(0);
       const min = Math.min(previous.length, next.length);
@@ -30,5 +29,6 @@ export default function forEachController<T>(
       }
       previous = next;
     },
+    children: [],
   });
 }

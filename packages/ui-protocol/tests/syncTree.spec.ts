@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { applyValues, syncTree } from "../src/tree-fns";
+import { describe, it, expect, vi } from "vitest";
+import rootController from "../src/controllers/rootController";
+import { applyEvent, applyValues, syncTree } from "../src/tree-fns";
 import type { TreeControllerNode, TreeInit } from "../src/types";
 import { createTestControllerTree } from "./createTestControllerTree";
 
@@ -30,8 +31,8 @@ describe("syncTree()", () => {
                 500,
               ],
               [
-                "depth",
-                1,
+                "syncTarget",
+                "root",
               ],
             ],
             "setValue": undefined,
@@ -244,10 +245,10 @@ describe("syncTree()", () => {
           },
           {
             component: "Fragment",
-            children: [createTestButton("existing")],
             sync(patch) {
               patch.appends.push(createTestButton("appended"));
             },
+            children: [createTestButton("existing")],
           },
         );
       },
@@ -351,13 +352,13 @@ describe("syncTree()", () => {
       sync(patch) {
         patch.appends.push({
           component: "Fragment",
-          children: [createTestButton("old")],
           sync(patch) {
             patch.replacements.push({
               ...createTestButton("replaced"),
               index: 0,
             });
           },
+          children: [createTestButton("old")],
         });
       },
     };
@@ -604,6 +605,93 @@ describe("syncTree()", () => {
   });
 });
 
+describe("applyEvent() sync target", () => {
+  it("should only sync itself for undefined", () => {
+    expect(dispatchWithTarget(undefined).synced).toEqual(["button"]);
+  });
+
+  it("should sync the parent with a matching id", () => {
+    expect(dispatchWithTarget("inner").synced).toEqual([
+      "inner",
+      "parent",
+      "button",
+      "sibling",
+    ]);
+  });
+
+  it("should sync everything for the root id", () => {
+    expect(dispatchWithTarget("root").synced[0]).toBe("root");
+  });
+
+  it.each([
+    ["unknown", "No parent"],
+    ["self", "No parent"],
+    ["duplicate", "Multiple parents"],
+  ])(
+    "should warn and only sync itself for the id %s: %s",
+    (syncTarget, message) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { synced, patch } = dispatchWithTarget(syncTarget);
+      const messages = warn.mock.calls.map(([text]) => text as string);
+      warn.mockRestore();
+      expect(messages).toEqual([
+        expect.stringContaining(`${message} with id "${syncTarget}"`),
+      ]);
+      expect(synced).toEqual(["button"]);
+      expect(patch.errors).toEqual([]);
+    },
+  );
+});
+
 function createTestButton(label: string): TreeInit {
   return { component: "Button", props: { label } };
+}
+
+function dispatchWithTarget(syncTarget: string | undefined) {
+  const synced: string[] = [];
+  const track = (name: string) => () => {
+    synced.push(name);
+  };
+  const root = rootController(
+    () => [
+      {
+        id: "duplicate",
+        component: "Box",
+        sync: track("outer"),
+        children: [
+          {
+            id: "inner",
+            component: "Box",
+            sync: track("inner"),
+            children: [
+              {
+                id: "duplicate",
+                component: "Fragment",
+                sync: track("parent"),
+                children: [
+                  {
+                    id: "self",
+                    component: "Button",
+                    sync: track("button"),
+                    events: { onclick: () => syncTarget },
+                  },
+                  { component: "Fragment", sync: track("sibling") },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    { sync: track("root") },
+  );
+  syncTree(root, [], applyValues(root, []));
+  synced.length = 0;
+  const path = Array.from({ length: 4 }, () => ({
+    slot: "children",
+    index: 0,
+  }));
+  const event = { path, type: "onclick", args: [] };
+  const patch = applyEvent(root, event, applyValues(root, []));
+  return { synced, patch };
 }

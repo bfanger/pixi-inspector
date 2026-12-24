@@ -20,6 +20,7 @@ describe("sender", () => {
         "events": {
           "reset": [Function],
         },
+        "id": "root",
         "slots": {
           "children": [],
         },
@@ -50,6 +51,7 @@ describe("sender", () => {
         "events": {
           "reset": [Function],
         },
+        "id": "root",
         "slots": {
           "children": [
             {
@@ -101,8 +103,8 @@ describe("sender", () => {
                   },
                 ],
                 "props": {
-                  "depth": 1,
                   "interval": 500,
+                  "syncTarget": "root",
                 },
                 "setValue": undefined,
                 "value": false,
@@ -187,6 +189,7 @@ describe("sender", () => {
         "events": {
           "reset": [Function],
         },
+        "id": "root",
         "slots": {
           "children": [
             {
@@ -238,8 +241,8 @@ describe("sender", () => {
                   },
                 ],
                 "props": {
-                  "depth": 1,
                   "interval": 500,
+                  "syncTarget": "root",
                 },
                 "setValue": undefined,
                 "value": true,
@@ -314,6 +317,7 @@ describe("sender", () => {
         "events": {
           "reset": [Function],
         },
+        "id": "root",
         "slots": {
           "children": [
             {
@@ -362,8 +366,8 @@ describe("sender", () => {
                   },
                 ],
                 "props": {
-                  "depth": 1,
                   "interval": 500,
+                  "syncTarget": "root",
                 },
                 "setValue": undefined,
                 "value": false,

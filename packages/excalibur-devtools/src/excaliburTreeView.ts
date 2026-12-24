@@ -18,6 +18,7 @@ export default function excaliburTreeView(rootRef: { value: Scene }) {
 
   return errorBoundaryController(() =>
     treeViewController<OutlinerNode>({
+      id: "excaliburTreeView",
       buffer: 3,
       rootRef,
       getInitialExpanded: (_node, parents) => parents.length <= 1, // only the first level
@@ -39,7 +40,7 @@ export default function excaliburTreeView(rootRef: { value: Scene }) {
       },
       activate(node) {
         win.$entity = node;
-        return 1;
+        return "excaliburTreeView";
       },
       getIndex: (parent, key) => getChildren(parent).indexOf(key as Entity),
       ondblclick(node) {

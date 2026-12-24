@@ -15,17 +15,6 @@ evalListen(
     return [
       refreshController({
         interval: 100,
-        children: [
-          ifController(
-            () => detected,
-            (detectedRef) => [
-              {
-                component: "Trigger",
-                props: { event: detectedRef.value },
-              },
-            ],
-          ),
-        ],
         sync(patch) {
           detected = detect();
           if (detected) {
@@ -39,6 +28,17 @@ evalListen(
             attempt++;
           }
         },
+        children: [
+          ifController(
+            () => detected,
+            (detectedRef) => [
+              {
+                component: "Trigger",
+                props: { event: detectedRef.value },
+              },
+            ],
+          ),
+        ],
       }),
     ];
   }),

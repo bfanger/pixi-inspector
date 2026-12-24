@@ -5,18 +5,15 @@ import { applyEvent, applyPatch, applyValues, syncTree } from "../src/tree-fns";
 import createTestDisplayTree from "./createTestDisplayTree";
 
 describe("awaitController", () => {
-  it("should sync with the given depth when the promise resolves", async () => {
+  it("should sync the given target when the promise resolves", async () => {
     const { promise, resolve } = Promise.withResolvers<void>();
     let syncCounter = 0;
     const display = createTestDisplayTree();
-    const root = rootController(
-      () => [awaitController(promise, { depth: 1 })],
-      {
-        sync() {
-          syncCounter++;
-        },
+    const root = rootController(() => [awaitController(promise, "root")], {
+      sync() {
+        syncCounter++;
       },
-    );
+    });
     applyPatch(display, syncTree(root, [], applyValues(root, [])));
     const refreshNode = display.slots!.children[0];
 
@@ -28,7 +25,7 @@ describe("awaitController", () => {
           {
             path: refreshNode.path,
             type: "refresh",
-            args: [0],
+            args: [],
           },
           applyValues(root, []),
         ),

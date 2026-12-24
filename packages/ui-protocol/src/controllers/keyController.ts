@@ -12,7 +12,6 @@ export default function keyController<T>(
 
   return defineUI({
     component: "Fragment",
-    children: [],
     sync(patch) {
       const key = getKey();
       if (key === previous) {
@@ -21,5 +20,6 @@ export default function keyController<T>(
       previous = key;
       replaceSlot(patch, this, getUI(key));
     },
+    children: [],
   });
 }

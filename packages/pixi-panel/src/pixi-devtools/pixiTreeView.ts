@@ -17,13 +17,14 @@ export default function pixiTreeView(
 
   function treeViewOptions(rootRef: { value: UniversalNode }) {
     return {
+      id: "pixiTreeView",
       buffer: 10,
       rootRef,
       jumpToRef,
       activate(node: UniversalNode) {
         win.$pixi = node;
         previous$pixi = node;
-        return 1;
+        return "root";
       },
       ondblclick(node: UniversalNode) {
         // eslint-disable-next-line no-console
@@ -33,17 +34,17 @@ export default function pixiTreeView(
         legacy.selection.highlight(node);
         const source = drawPreview(node);
         preview = source && { source };
-        return 2; // sync the framePreview
+        return "sceneTree";
       },
       onmouseleave() {
         legacy.selection.highlight(undefined);
         preview = undefined;
-        return 2;
+        return "sceneTree";
       },
       onkeydown(node: UniversalNode, event: { key: string }) {
         if (event.key === "h" && "visible" in node) {
           node.visible = !node.visible;
-          return 1;
+          return "pixiTreeView";
         }
       },
       initSlots(node: UniversalNode, parents: UniversalNode[]) {
@@ -65,7 +66,7 @@ export default function pixiTreeView(
                   } else {
                     legacy.selection.enable(node);
                   }
-                  return 2;
+                  return "pixiTreeView";
                 },
               },
               sync(patch) {
@@ -91,7 +92,7 @@ export default function pixiTreeView(
                   events: {
                     onclick() {
                       ref.value.visible = !ref.value.visible;
-                      return 3;
+                      return "pixiTreeView";
                     },
                   },
                   sync(patch) {
@@ -191,6 +192,7 @@ export default function pixiTreeView(
 
   function cursorPreview() {
     return defineUI({
+      id: "cursorPreview",
       component: "Fragment",
       children: [
         ifController(
@@ -200,7 +202,7 @@ export default function pixiTreeView(
               () => ref.value,
               (url) => {
                 ref.value.src = url;
-                return 2;
+                return "cursorPreview";
               },
             ),
           ],
@@ -224,11 +226,14 @@ export default function pixiTreeView(
       return legacy.root();
     },
     (rootRef) => [
-      ifController(
-        () => queryRef.value !== "",
-        () => [searchResultsTree(rootRef), cursorPreview()],
-        () => [sceneGraphTree(rootRef), cursorPreview()],
-      ),
+      {
+        id: "sceneTree",
+        ...ifController(
+          () => queryRef.value !== "",
+          () => [searchResultsTree(rootRef), cursorPreview()],
+          () => [sceneGraphTree(rootRef), cursorPreview()],
+        ),
+      },
     ],
     () => [
       {
