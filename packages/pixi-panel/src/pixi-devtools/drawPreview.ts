@@ -1,3 +1,4 @@
+import type { Container3D } from "@pixi/3d";
 import type { Container } from "pixi.js";
 import type { UniversalNode } from "../types";
 
@@ -60,7 +61,10 @@ type DrawRegionFn = (
   rotate?: number,
 ) => void;
 
-function drawPixiPreview(node: Container, drawRegion: DrawRegionFn): boolean {
+function drawPixiPreview(
+  node: Container | Container3D,
+  drawRegion: DrawRegionFn,
+): boolean {
   if (!("texture" in node)) {
     return false;
   }
@@ -99,7 +103,7 @@ function drawPixiPreview(node: Container, drawRegion: DrawRegionFn): boolean {
 }
 
 function drawPhaserPreview(
-  node: Exclude<UniversalNode, Container>,
+  node: Exclude<UniversalNode, Container | Container3D>,
   drawRegion: DrawRegionFn,
 ) {
   if (!("frame" in node) || !node.frame) {

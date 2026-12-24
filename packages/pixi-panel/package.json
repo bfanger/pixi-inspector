@@ -10,6 +10,7 @@
     "prebuild": "esbuild --bundle src/ui-connect/ui-connect.ts --outfile=./build/ui-connect.txt && esbuild --bundle src/pixi-devtools/ui-legacy.ts --outfile=./build/ui-legacy.txt"
   },
   "devDependencies": {
+    "@pixi/3d": "^0.2.1",
     "blender-elements": "workspace:*",
     "esbuild": "^0.28.2",
     "phaser": "^4.3.0",

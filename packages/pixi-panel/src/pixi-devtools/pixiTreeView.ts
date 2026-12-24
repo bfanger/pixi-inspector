@@ -4,6 +4,7 @@ import ifController from "ui-protocol/src/controllers/ifController";
 import blobController from "ui-protocol/src/controllers/blobController";
 import defineUI from "ui-protocol/src/svelte/defineUI";
 import drawPreview from "./drawPreview";
+import { isView3D } from "../pixi-fns";
 
 const win = window as any;
 
@@ -134,7 +135,8 @@ export default function pixiTreeView(
     return treeViewController<UniversalNode>({
       ...treeViewOptions(rootRef),
       ...nestedAccessors((node) => getNested(node, rootRef.value)),
-      getInitialExpanded: (_node, parents) => parents.length <= 1,
+      getInitialExpanded: (_node, parents) =>
+        parents.length <= 1 || isView3D(parents[0]),
       syncProps: syncTreeViewRow(rootRef),
     });
   }
@@ -262,7 +264,7 @@ function getLabel(node: UniversalNode, root: UniversalNode) {
   }
   if ("label" in root) {
     if ("label" in node && node.label) {
-      if (node.label === "Sprite") {
+      if (node.label === "Sprite" || node.label === className) {
         return node.label;
       }
       if (className) {
@@ -283,6 +285,10 @@ function getNested(
   node: UniversalNode,
   root: UniversalNode,
 ): UniversalNode[] | undefined {
+  if (isView3D(node)) {
+    // The 3D scene is not part of the children
+    return [node.root, ...node.children];
+  }
   if ("children" in node) {
     if ("list" in node.children) {
       return node.children.list;

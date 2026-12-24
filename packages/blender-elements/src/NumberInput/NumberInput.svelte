@@ -165,6 +165,7 @@
 
 <style>
   .number-input {
+    user-select: none;
     position: relative;
     overflow: hidden;
     background: #545454;

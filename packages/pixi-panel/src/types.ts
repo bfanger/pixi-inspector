@@ -1,3 +1,4 @@
+import type { Container3D } from "@pixi/3d";
 import type { GameObjects, Scene, Scenes } from "phaser";
 import type {
   Container,
@@ -24,9 +25,10 @@ export type PixiDevtools = ReturnType<typeof pixiDevtools> & {
   properties: ReturnType<typeof pixiDevtoolsProperties>;
 };
 
-/** A node in an PixiJS stage or Phaser scene */
+/** A node in an PixiJS stage, PixiJS 3D scene or Phaser scene */
 export type UniversalNode =
   | Container
+  | Container3D
   | Scene
   | GameObjects.GameObject
   | Scenes.SceneManager
@@ -44,9 +46,14 @@ export type NodeProperties = {
   // Object
   x?: number;
   y?: number;
+  z?: number;
   angle?: number;
+  angleX?: number;
+  angleY?: number;
+  angleZ?: number;
   scaleX?: number;
   scaleY?: number;
+  scaleZ?: number;
   anchorX?: number;
   anchorY?: number;
   pivotX?: number;
@@ -57,6 +64,7 @@ export type NodeProperties = {
   skewY?: number;
   width?: number;
   height?: number;
+  depth?: number;
   alpha?: number;
   visible?: boolean;
   cullable?: boolean;

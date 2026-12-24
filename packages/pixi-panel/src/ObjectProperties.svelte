@@ -22,6 +22,9 @@
       typeof value.scaleX === "number",
   );
 
+  /** 2D locations & dimensions are in pixels, in 3D they are in meters */
+  let sizeStep = $derived(typeof value.z === "number" ? 0.1 : 1);
+
   let transformOriginPanel = $derived(
     typeof value.originX === "number" ||
       typeof value.anchorX === "number" ||
@@ -67,7 +70,7 @@
         <Property label="Location X">
           <NumberInput
             value={value.x}
-            step={1}
+            step={sizeStep}
             rounded="top"
             setValue={(value) => setValue({ property: "x", value })}
           />
@@ -75,12 +78,57 @@
         <Property label="Y">
           <NumberInput
             value={value.y}
-            step={1}
-            rounded="bottom"
+            step={sizeStep}
+            rounded={typeof value.z === "number" ? "none" : "bottom"}
             setValue={(value) => setValue({ property: "y", value })}
           />
         </Property>
+        {#if typeof value.z === "number"}
+          <Property label="Z">
+            <NumberInput
+              value={value.z}
+              step={sizeStep}
+              rounded="bottom"
+              setValue={(value) => setValue({ property: "z", value })}
+            />
+          </Property>
+        {/if}
       </Box>
+
+      {#if typeof value.angleX === "number"}
+        <Box gap={1}>
+          <Property
+            label="Rotation X"
+            hint="The rotation in degrees, applied in the order Z, Y, X"
+          >
+            <NumberInput
+              value={value.angleX}
+              step={1}
+              suffix="°"
+              rounded="top"
+              setValue={(value) => setValue({ property: "angleX", value })}
+            />
+          </Property>
+          <Property label="Y">
+            <NumberInput
+              value={value.angleY}
+              step={1}
+              suffix="°"
+              rounded="none"
+              setValue={(value) => setValue({ property: "angleY", value })}
+            />
+          </Property>
+          <Property label="Z">
+            <NumberInput
+              value={value.angleZ}
+              step={1}
+              suffix="°"
+              rounded="bottom"
+              setValue={(value) => setValue({ property: "angleZ", value })}
+            />
+          </Property>
+        </Box>
+      {/if}
 
       {#if typeof value.angle === "number"}
         <Property label="Angle" hint="The angle of the object in degrees">
@@ -109,10 +157,20 @@
             <NumberInput
               value={value.scaleY}
               step={0.1}
-              rounded="bottom"
+              rounded={typeof value.scaleZ === "number" ? "none" : "bottom"}
               setValue={(value) => setValue({ property: "scaleY", value })}
             />
           </Property>
+          {#if typeof value.scaleZ === "number"}
+            <Property label="Z">
+              <NumberInput
+                value={value.scaleZ}
+                step={0.1}
+                rounded="bottom"
+                setValue={(value) => setValue({ property: "scaleZ", value })}
+              />
+            </Property>
+          {/if}
         </Box>
       {/if}
     </Box>
@@ -313,7 +371,7 @@
           <Property label="Width">
             <NumberInput
               value={value.width}
-              step={1}
+              step={sizeStep}
               rounded="top"
               setValue={(value) => setValue({ property: "width", value })}
             />
@@ -321,11 +379,21 @@
           <Property label="Height">
             <NumberInput
               value={value.height}
-              step={1}
-              rounded="bottom"
+              step={sizeStep}
+              rounded={typeof value.depth === "number" ? "none" : "bottom"}
               setValue={(value) => setValue({ property: "height", value })}
             />
           </Property>
+          {#if typeof value.depth === "number"}
+            <Property label="Depth">
+              <NumberInput
+                value={value.depth}
+                step={sizeStep}
+                rounded="bottom"
+                setValue={(value) => setValue({ property: "depth", value })}
+              />
+            </Property>
+          {/if}
         </Box>
       {/if}
     </Box>

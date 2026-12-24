@@ -5,6 +5,7 @@ import type {
   PropertyTab,
   UniversalNode,
 } from "../types";
+import { getAngles3D, isContainer3D, setAngle3D } from "../pixi-fns";
 import getVersion from "./getVersion";
 
 type PropertyMapping<T = any> = {
@@ -102,12 +103,39 @@ export default function pixiDevtoolsProperties(devtools: PixiDevtools) {
 
       objectDefs.push(...directProp(node, "x", "number"));
       objectDefs.push(...directProp(node, "y", "number"));
+      if (isContainer3D(node)) {
+        objectDefs.push(...directProp(node, "z", "number"));
+        for (const [key, axis] of [
+          ["angleX", "x"],
+          ["angleY", "y"],
+          ["angleZ", "z"],
+        ] as const) {
+          objectDefs.push({
+            key,
+            get: () => getAngles3D(node)[axis],
+            set: (value: number) => setAngle3D(node, axis, value),
+          });
+        }
+      }
       objectDefs.push(...directProp(node, "angle", "number"));
       objectDefs.push(...pointProperty(node, "scale", "scaleX", "scaleY"));
+      if (isContainer3D(node)) {
+        objectDefs.push({
+          key: "scaleZ",
+          get: () => node.scale.z,
+          set: (value: number) => {
+            node.scale.z = value;
+          },
+        });
+      }
       objectDefs.push(...directProp(node, "scaleX", "number"));
       objectDefs.push(...directProp(node, "scaleY", "number"));
       objectDefs.push(...directProp(node, "width", "number"));
       objectDefs.push(...directProp(node, "height", "number"));
+      if (isContainer3D(node)) {
+        // In Phaser depth is the rendering order
+        objectDefs.push(...directProp(node, "depth", "number"));
+      }
       objectDefs.push(...pointProperty(node, "anchor", "anchorX", "anchorY"));
       objectDefs.push(...pointProperty(node, "pivot", "pivotX", "pivotY"));
       objectDefs.push(...pointProperty(node, "skew", "skewX", "skewY"));

@@ -9,6 +9,7 @@ import type GizmoScaleElement from "blender-elements/src/gizmos/gizmo-scale";
 import type { GizmoScaleEvent } from "blender-elements/src/gizmos/gizmo-scale";
 import type { Sprite } from "pixi.js";
 import type { UniversalNode } from "../types";
+import { isContainer3D } from "../pixi-fns";
 
 const localAngle = false;
 
@@ -159,7 +160,7 @@ export default function pixiDevtoolsGizmos(
 }
 
 function isSprite(sprite: UniversalNode | undefined): sprite is Sprite {
-  if (!sprite || !("parent" in sprite)) {
+  if (!sprite || isContainer3D(sprite) || !("parent" in sprite)) {
     return false;
   }
   if (typeof sprite?.position?.x !== "number") {

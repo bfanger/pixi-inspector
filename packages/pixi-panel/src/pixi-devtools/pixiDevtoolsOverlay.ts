@@ -5,6 +5,7 @@ import type { PixiDevtools, UniversalNode } from "../types";
 import defineElements from "blender-elements/src/gizmos/defineElements";
 import pixiDevtoolsGizmos from "./pixiDevtoolsGizmos";
 import getVersion from "./getVersion";
+import { isContainer3D } from "../pixi-fns";
 
 defineElements();
 
@@ -203,8 +204,8 @@ export default function pixiDevtoolsOverlay(devtools: PixiDevtools) {
     let raf: number | undefined;
 
     function calculateCss(node: UniversalNode | undefined) {
-      if (!node) {
-        return undefined;
+      if (!node || isContainer3D(node)) {
+        return undefined; // 3D bounds can't be drawn as a 2D box
       }
       const parent = devtools.parentOf(node);
       if (!parent) {
