@@ -40,11 +40,10 @@
 </script>
 
 <button
-  class="toggle"
-  class:pressed={value}
-  class:transparent
-  class:muted
-  class:with-label={label}
+  class={[
+    "toggle",
+    { pressed: value, transparent, muted, "with-label": label },
+  ]}
   data-rounded={rounded}
   style:min-width={minWidth ? `${minWidth}px` : undefined}
   title={hint}

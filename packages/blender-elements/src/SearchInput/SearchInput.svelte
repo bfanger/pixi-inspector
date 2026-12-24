@@ -50,9 +50,9 @@
     class="input"
     bind:value={text}
     spellcheck="false"
-    use:blurOnEnter
-    use:revertOnEscape={previous}
-    use:selectOnFocus
+    {@attach blurOnEnter}
+    {@attach revertOnEscape(() => previous)}
+    {@attach selectOnFocus}
     oninput={onInput}
     onfocus={onFocus}
   />

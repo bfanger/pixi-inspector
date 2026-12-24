@@ -3,9 +3,5 @@ export default function selectOnFocus(el: HTMLInputElement) {
     el.select();
   }
   el.addEventListener("focus", onFocus);
-  return {
-    destroy() {
-      el.removeEventListener("focus", onFocus);
-    },
-  };
+  return () => el.removeEventListener("focus", onFocus);
 }

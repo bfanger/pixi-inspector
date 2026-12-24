@@ -77,8 +77,8 @@
       class="textarea"
       bind:this={el}
       bind:value={text}
-      use:blurOnEnter
-      use:revertOnEscape={previous}
+      {@attach blurOnEnter}
+      {@attach revertOnEscape(() => previous)}
       oninput={onInput}
       onblur={onBlur}></textarea>
   </div>
@@ -90,9 +90,9 @@
     bind:this={el}
     bind:value={text}
     spellcheck="false"
-    use:blurOnEnter
-    use:revertOnEscape={previous}
-    use:selectOnFocus
+    {@attach blurOnEnter}
+    {@attach revertOnEscape(() => previous)}
+    {@attach selectOnFocus}
     onkeydown={onKeydown}
     oninput={onInput}
     onfocus={onFocus}

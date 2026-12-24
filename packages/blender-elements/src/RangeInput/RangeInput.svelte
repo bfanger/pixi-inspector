@@ -130,10 +130,7 @@
 </script>
 
 <div
-  class="range-input"
-  class:active
-  class:focused
-  class:with-label={label}
+  class={["range-input", { active, focused, "with-label": label }]}
   style:--percentage={percentage}
   data-rounded={rounded}
   bind:clientWidth
@@ -144,8 +141,8 @@
   <input
     class="input"
     {id}
-    use:blurOnEnter
-    use:revertOnEscape={previous?.toString() ?? ""}
+    {@attach blurOnEnter}
+    {@attach revertOnEscape(() => previous?.toString() ?? "")}
     bind:this={el}
     bind:value={text}
     oninput={onInput}
@@ -156,7 +153,7 @@
   {#if !focused}
     <div
       class="drag"
-      use:numberDrag={{
+      {@attach numberDrag(() => ({
         value,
         step,
         min: from,
@@ -165,7 +162,7 @@
         onClick,
         onDown,
         onUp,
-      }}
+      }))}
     ></div>
   {/if}
 </div>

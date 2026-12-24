@@ -41,8 +41,7 @@
 
 <section class="panel">
   <button
-    class="title"
-    class:expanded
+    class={["title", { expanded }]}
     onclick={() => {
       wanted = !expanded;
       if (wanted && !content) {
@@ -60,8 +59,7 @@
   </button>
   {#if expanded}
     <div
-      class="content"
-      class:unused={value === false}
+      class={["content", { unused: value === false }]}
       transition:slide={{ duration: 150 }}
       onoutroend={() => {
         setContent?.(false);

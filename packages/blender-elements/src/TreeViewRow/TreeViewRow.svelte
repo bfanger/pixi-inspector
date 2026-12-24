@@ -58,10 +58,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={el}
-  class="treeview-row"
-  class:active
-  class:muted
-  class:match
+  class={["treeview-row", { active, muted, match }]}
   style:--indent={indent}
   tabindex="0"
   onclick={() => onclick?.()}

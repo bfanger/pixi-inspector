@@ -165,7 +165,7 @@
       {/if}
       <div class="connected-target">
         {#key active}
-          {@const target = active}
+          {const target = $derived(active)}
           <Connect
             ui="pixi"
             inject={uiLegacy}

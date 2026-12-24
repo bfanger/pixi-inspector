@@ -16,7 +16,7 @@
   }: Props = $props();
 </script>
 
-<button class="option" class:active {onclick}>
+<button class={["option", { active }]} {onclick}>
   {#if icon}
     <span class="icon" style="background-image: var(--icon-{icon})"></span>
   {/if}

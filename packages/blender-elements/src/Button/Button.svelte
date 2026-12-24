@@ -28,8 +28,7 @@
 </script>
 
 <button
-  class="button"
-  class:pressed={value}
+  class={["button", { pressed: value }]}
   data-location={location}
   onclick={(e) => {
     e.stopPropagation();

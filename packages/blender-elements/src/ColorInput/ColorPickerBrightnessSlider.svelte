@@ -15,8 +15,7 @@
 />
 
 <input
-  class="brightness-slider"
-  class:active
+  class={["brightness-slider", { active }]}
   type="range"
   style:color="hsl(0 0 {value})"
   bind:value

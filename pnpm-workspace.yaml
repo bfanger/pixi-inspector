@@ -6,3 +6,8 @@ allowBuilds:
   esbuild: false
   spawn-sync: false
   unrs-resolver: false
+permissions:
+  phaser:
+    skills: false
+  pixi.js:
+    skills: false

@@ -5,9 +5,5 @@ export default function blurOnEnter(el: HTMLElement) {
     }
   }
   el.addEventListener("keydown", onKeydown);
-  return {
-    destroy() {
-      el.removeEventListener("keydown", onKeydown);
-    },
-  };
+  return () => el.removeEventListener("keydown", onKeydown);
 }

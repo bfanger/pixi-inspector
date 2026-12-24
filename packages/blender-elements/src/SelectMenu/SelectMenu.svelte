@@ -71,8 +71,7 @@
 </script>
 
 <div
-  class="select-menu"
-  class:expanded
+  class={["select-menu", { expanded }]}
   data-y={expanded?.y}
   data-x={expanded?.x}
 >

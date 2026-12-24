@@ -117,8 +117,7 @@
     onpointerdown={handlePointerDown}
   />
   <div
-    class="marker"
-    class:selecting
+    class={["marker", { selecting }]}
     style:border-color="hsl(0 0 {(100 - brightness) * 0.4 + 60})"
     style:background-color={hsvToHex(hue, saturation, brightness)}
     style:top="{markerY}px"

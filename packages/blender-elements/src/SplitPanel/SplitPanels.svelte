@@ -130,8 +130,7 @@
 <div bind:this={el} class="split-panels" style:flex-direction={direction}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
-    class="divider-area"
-    class:dragging={dragFrom}
+    class={["divider-area", { dragging: dragFrom }]}
     style:cursor={direction === "column" ? "row-resize" : "col-resize"}
     onmousedown={dragStart}
     onmousemove={drag}

@@ -16,10 +16,9 @@
 <div class="tab-layout">
   <div class="tabs">
     {#each Object.keys(tabs) as key (key)}
-      {@const tab = tabs[key]}
+      {const tab = $derived(tabs[key])}
       <button
-        class="tab"
-        class:active={key === active}
+        class={["tab", { active: key === active }]}
         title={tab.label}
         aria-label={tab.label}
         onmousedown={() => {

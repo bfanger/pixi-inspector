@@ -130,12 +130,12 @@
   }
 </script>
 
-<div class="number-input" class:active class:focused data-rounded={rounded}>
+<div class={["number-input", { active, focused }]} data-rounded={rounded}>
   <input
     class="input"
     {id}
-    use:blurOnEnter
-    use:revertOnEscape={previous?.toString() ?? ""}
+    {@attach blurOnEnter}
+    {@attach revertOnEscape(() => previous?.toString() ?? "")}
     bind:this={el}
     bind:value={text}
     oninput={onInput}
@@ -145,7 +145,7 @@
   {#if !focused && step}
     <div
       class="drag"
-      use:numberDrag={{
+      {@attach numberDrag(() => ({
         value,
         step,
         min,
@@ -154,7 +154,7 @@
         onClick,
         onDown,
         onUp,
-      }}
+      }))}
     >
       <button class="arrow left" onclick={onStepDown} aria-label="down"
       ></button>

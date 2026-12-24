@@ -10,7 +10,7 @@
     "@playwright/test": "^1.66.1",
     "pixi-panel": "workspace:*",
     "ui-protocol": "workspace:*",
-    "vite": "^8.4.4"
+    "vite": "^8.4.5"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",
