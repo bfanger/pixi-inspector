@@ -7,6 +7,8 @@ allowBuilds:
   spawn-sync: false
   unrs-resolver: false
 permissions:
+  "@pixi/3d":
+    skills: false
   phaser:
     skills: false
   pixi.js:

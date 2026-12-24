@@ -13,6 +13,7 @@
     "vite": "^8.4.5"
   },
   "dependencies": {
+    "@pixi/3d": "^0.2.1",
     "pixi.js": "^8.24.0",
     "pixi.js-v2": "npm:pixi.js@2",
     "pixi.js-v3": "npm:pixi.js@3",
